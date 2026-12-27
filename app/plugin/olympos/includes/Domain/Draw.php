@@ -7,6 +7,36 @@ defined( 'ABSPATH' ) || defined( 'SSM_UNIT_TEST' ) || exit;
 final class Draw {
 
 	/**
+	 * Top $per_heat places from each heat, then the $fastest best of the rest. Ties at a cut all go through.
+	 *
+	 * @param array<int, array<int, array{id: int, house: int, place: ?int, value: ?int}>> $heats finishers only
+	 * @return array<int, int> competitor id => house id
+	 */
+	public static function qualifiers( array $heats, int $per_heat, int $fastest, bool $lower_wins ): array {
+		$through = array();
+		$rest    = array();
+		foreach ( $heats as $heat ) {
+			foreach ( $heat as $r ) {
+				if ( null !== $r['place'] && $r['place'] <= $per_heat ) {
+					$through[ $r['id'] ] = $r['house'];
+				} elseif ( null !== $r['value'] ) {
+					$rest[] = $r;
+				}
+			}
+		}
+		usort( $rest, fn( $a, $b ) => $lower_wins ? $a['value'] <=> $b['value'] : $b['value'] <=> $a['value'] );
+		if ( $fastest > 0 && $rest ) {
+			$cut = $rest[ min( $fastest, count( $rest ) ) - 1 ]['value'];
+			foreach ( $rest as $r ) {
+				if ( $lower_wins ? $r['value'] <= $cut : $r['value'] >= $cut ) {
+					$through[ $r['id'] ] = $r['house'];
+				}
+			}
+		}
+		return $through;
+	}
+
+	/**
 	 * @param array<int, int> $competitors competitor id => house id
 	 * @param callable        $shuffle     takes a list, returns it in random order
 	 * @return array<int, array{id: int, house: int, heat: int, lane: int}>

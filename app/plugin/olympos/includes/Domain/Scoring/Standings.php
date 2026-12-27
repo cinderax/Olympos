@@ -34,6 +34,24 @@ final class Standings {
 		return $totals;
 	}
 
+	/** Adds bonus points (hundredths) to houses already listed. Medals never change. */
+	public static function add_awards( array $totals, array $awards ): array {
+		foreach ( $awards as $house_id => $points ) {
+			if ( isset( $totals[ $house_id ] ) ) {
+				$totals[ $house_id ]['points'] += $points;
+			}
+		}
+		return $totals;
+	}
+
+	/** "5" or "2.5" to whole hundredths, or null. No floats. */
+	public static function points_from_text( string $text ): ?int {
+		if ( 1 !== preg_match( '/^(\d{1,4})(?:\.(\d{1,2}))?$/', trim( $text ), $m ) ) {
+			return null;
+		}
+		return (int) $m[1] * 100 + (int) str_pad( $m[2] ?? '', 2, '0' );
+	}
+
 	/**
 	 * Order houses by the championship basis. Houses that are level on every criterion share a rank (1, 1, 3).
 	 *

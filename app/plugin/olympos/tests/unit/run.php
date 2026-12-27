@@ -218,5 +218,19 @@ $c = SchoolSportsMeet\Domain\Scoring\Champions::rank( array( $m( 1, 'gold' ), $m
 same( 'champion order', array( 2, 1, 3, 4 ), array_column( $c, 'id' ) );
 same( 'champion ties share a rank', array( 1, 2, 2, 4 ), array_column( $c, 'rank' ) );
 
+require_once $dir . 'Attempts.php';
+// Countback: 1 and 2 share a best of 500; 2 has the better second mark. 3 and 4 are identical. 5 only fouled.
+same( 'attempt places', array( 1 => 2, 2 => 1, 3 => 3, 4 => 3 ), SchoolSportsMeet\Domain\Scoring\Attempts::places( array( 1 => array( 500, 400 ), 2 => array( 450, 500 ), 3 => array( 300 ), 4 => array( 300 ), 5 => array() ) ) );
+
+// Qualifiers: top 1 of each heat (ids 1 and 4), then the best one of the rest (id 5 at 120).
+$q = fn( $id, $place, $value ) => array( 'id' => $id, 'house' => 9, 'place' => $place, 'value' => $value );
+$heats = array( array( $q( 1, 1, 100 ), $q( 2, 2, 130 ), $q( 3, 3, 140 ) ), array( $q( 4, 1, 110 ), $q( 5, 2, 120 ) ) );
+same( 'qualifiers', array( 1, 4, 5 ), array_keys( SchoolSportsMeet\Domain\Draw::qualifiers( $heats, 1, 1, true ) ) );
+
+// Awards: 250 hundredths added to house 1; an unknown house is ignored.
+$base = array( 1 => array( 'house_id' => 1, 'points' => 500, 'gold' => 1, 'silver' => 0, 'bronze' => 0 ) );
+same( 'awards add points only', array( 1 => array( 'house_id' => 1, 'points' => 750, 'gold' => 1, 'silver' => 0, 'bronze' => 0 ) ), Standings::add_awards( $base, array( 1 => 250, 7 => 100 ) ) );
+same( 'points from text', array( 500, 250, null, null ), array_map( array( Standings::class, 'points_from_text' ), array( '5', '2.5', '-1', 'ten' ) ) );
+
 echo "\nUNIT RESULT: $pass passed, $fail failed\n";
 exit( $fail > 0 ? 1 : 0 );
