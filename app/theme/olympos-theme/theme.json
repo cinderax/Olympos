@@ -10,15 +10,15 @@
     "color": {
       "defaultPalette": false,
       "palette": [
-        { "slug": "forest", "color": "#1a4a2e", "name": "Forest Green" },
-        { "slug": "forest-deep", "color": "#10321f", "name": "Deep Green" },
-        { "slug": "gold", "color": "#c9973a", "name": "Gold" },
-        { "slug": "gold-light", "color": "#e8b84b", "name": "Light Gold" },
-        { "slug": "cream", "color": "#f7f3ec", "name": "Warm Cream" },
-        { "slug": "cream-alt", "color": "#ede8df", "name": "Sand Cream" },
-        { "slug": "paper", "color": "#fffdf9", "name": "Paper" },
-        { "slug": "ink", "color": "#1c251f", "name": "Ink" },
-        { "slug": "muted", "color": "#586359", "name": "Muted" }
+        { "slug": "forest", "color": "#c9ff32", "name": "Electric Lime" },
+        { "slug": "forest-deep", "color": "#080b0a", "name": "Carbon Black" },
+        { "slug": "gold", "color": "#c9ff32", "name": "Lime Accent" },
+        { "slug": "gold-light", "color": "#d9ff72", "name": "Light Lime" },
+        { "slug": "cream", "color": "#111614", "name": "Charcoal" },
+        { "slug": "cream-alt", "color": "#171d1a", "name": "Raised Charcoal" },
+        { "slug": "paper", "color": "#0d1210", "name": "Deep Charcoal" },
+        { "slug": "ink", "color": "#f1f4f1", "name": "Off White" },
+        { "slug": "muted", "color": "#a0aaa4", "name": "Muted Gray" }
       ]
     },
     "typography": {
@@ -53,7 +53,7 @@
   },
   "styles": {
     "color": {
-      "background": "var(--wp--preset--color--cream)",
+      "background": "var(--wp--preset--color--forest-deep)",
       "text": "var(--wp--preset--color--ink)"
     },
     "typography": {
@@ -64,7 +64,7 @@
     "elements": {
       "heading": {
         "typography": {
-          "fontFamily": "var(--wp--preset--font-family--serif)",
+          "fontFamily": "var(--wp--preset--font-family--sans)",
           "lineHeight": "1.2"
         },
         "color": {
