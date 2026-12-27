@@ -45,6 +45,13 @@ final class ResultSetRepository extends BaseRepository {
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT MAX(version) FROM {$table} WHERE round_id = %d", $round_id ) ); // phpcs:ignore WordPress.DB
 	}
 
+	/** Sets waiting for the meet teacher, oldest first. */
+	public function waiting( int $edition_id ): array {
+		global $wpdb;
+		$sql = "SELECT s.id, s.round_id, ro.name AS round_name, ev.name AS event_name, ev.event_type_id, ev.id AS event_id FROM %i s JOIN %i ro ON ro.id = s.round_id JOIN %i ev ON ev.id = ro.event_id WHERE ev.edition_id = %d AND s.status = 'submitted' ORDER BY s.id";
+		return $wpdb->get_results( $wpdb->prepare( $sql, $this->table(), Tables::rounds(), Tables::events(), $edition_id ), ARRAY_A );
+	}
+
 	public function count_for_round( int $round_id ): int {
 		global $wpdb;
 		$table = $this->table();

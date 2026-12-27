@@ -39,6 +39,7 @@ final class Plugin {
 		( new Staff() )->register();
 		( new PublicPages\EntryForm() )->register();
 		( new PublicPages\JudgeScreen() )->register();
+		( new PublicPages\CountdownEmbed() )->register();
 		( new Shortcodes( self::public_data() ) )->register();
 
 		if ( is_admin() ) {
@@ -51,6 +52,7 @@ final class Plugin {
 			( new \SchoolSportsMeet\Admin\JudgesScreen() )->register();
 			( new \SchoolSportsMeet\Admin\ChampionsScreen() )->register();
 			( new \SchoolSportsMeet\Admin\AwardsScreen() )->register();
+			( new \SchoolSportsMeet\Admin\MeetDeskScreen() )->register();
 		}
 	}
 
