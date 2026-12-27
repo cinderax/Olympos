@@ -163,11 +163,11 @@ final class ResultRepository extends BaseRepository {
 		return is_array( $rows ) ? $rows : array();
 	}
 
-	/** Individual medals from approved results, grouped by the event's age group and division. */
-	public function approved_medals( int $edition_id ): array {
+	/** Every approved, scoring result row with its event's type and group. Points in hundredths. */
+	public function approved_for_champions( int $edition_id ): array {
 		global $wpdb;
 		$t   = '\\SchoolSportsMeet\\Database\\Tables';
-		$sql = "SELECT CONCAT(ev.age_group_id, ':', ev.division_id) AS grp, r.participant_id, r.medal FROM %i r JOIN %i s ON s.id = r.result_set_id JOIN %i ro ON ro.id = s.round_id JOIN %i ev ON ev.id = ro.event_id WHERE ev.edition_id = %d AND s.status = 'approved' AND r.participant_id IS NOT NULL AND r.medal IS NOT NULL";
+		$sql = 'SELECT ev.event_type_id, ev.age_group_id, ev.division_id, r.participant_id, r.team_id, r.house_id, r.medal, ROUND(COALESCE(r.awarded_points, 0) * 100) AS points FROM %i r JOIN %i s ON s.id = r.result_set_id JOIN %i ro ON ro.id = s.round_id JOIN %i ev ON ev.id = ro.event_id WHERE ev.edition_id = %d AND s.published_flag = 1 AND ro.counts_for_scoring = 1';
 		return $wpdb->get_results( $wpdb->prepare( $sql, $t::results(), $t::result_sets(), $t::rounds(), $t::events(), $edition_id ), ARRAY_A );
 	}
 }
