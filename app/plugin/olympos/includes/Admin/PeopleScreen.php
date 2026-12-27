@@ -101,7 +101,7 @@ final class PeopleScreen {
 			echo '<div class="notice notice-error"><p>' . esc_html( $note['error'] ) . '</p></div>';
 		}
 		if ( ! empty( $note['slip'] ) ) {
-			echo '<div class="ssm-card" style="font-size:16px"><h2>Login slip (shown once)</h2><p>Page: ' . esc_html( home_url( '/sports-meet-login/' ) ) . '<br>Username: <code>' . esc_html( $note['slip'][0] ) . '</code><br>Password: <code>' . esc_html( $note['slip'][1] ) . '</code></p><button class="button" onclick="window.print()">Print</button></div>';
+			echo '<style>@media print{#adminmenumain,#wpadminbar,#wpfooter,.ssm-wrap>:not(.ssm-slip){display:none!important}#wpcontent{margin:0!important}.ssm-slip button{display:none}}</style><div class="ssm-card ssm-slip" style="font-size:16px"><h2>Login slip (shown once)</h2><p>Page: ' . esc_html( home_url( '/sports-meet-login/' ) ) . '<br>Username: <code>' . esc_html( $note['slip'][0] ) . '</code><br>Password: <code>' . esc_html( $note['slip'][1] ) . '</code></p><button class="button" onclick="window.print()">Print</button></div>';
 		}
 		if ( ! $houses ) {
 			echo '<p>Make a meet current and add its houses before creating house accounts.</p>';
