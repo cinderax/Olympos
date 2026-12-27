@@ -49,7 +49,11 @@ final class ChangeRequestsScreen {
 		echo '<table class="widefat striped"><thead><tr><th>Event</th><th>House</th><th>Now entered</th><th>Change</th><th>Reason</th><th>Decision</th></tr></thead><tbody>';
 		foreach ( $rows as $r ) {
 			$change = (int) $r['new_participant_id'] ? 'Replace with ' . $r['new_name'] . ' (' . $r['new_ref'] . ')' : 'Withdraw';
-			echo '<tr><td>' . esc_html( $r['event_name'] ) . '</td><td>' . esc_html( $r['house_name'] ) . '</td><td>' . esc_html( $r['old_name'] . ' (' . $r['old_ref'] . ')' ) . '</td><td>' . esc_html( $change ) . '</td><td>' . esc_html( $r['reason'] ) . '</td><td>';
+			if ( (int) $r['team_id'] ) {
+				$change = (int) $r['new_participant_id'] ? 'Runner ' . $r['leg'] . ': ' . $change : 'Withdraw the whole team';
+				$r['old_name'] = $r['old_name'] ?? $r['team_name'];
+			}
+			echo '<tr><td>' . esc_html( $r['event_name'] ) . '</td><td>' . esc_html( $r['house_name'] ) . '</td><td>' . esc_html( $r['old_name'] . ( $r['old_ref'] ? ' (' . $r['old_ref'] . ')' : '' ) ) . '</td><td>' . esc_html( $change ) . '</td><td>' . esc_html( $r['reason'] ) . '</td><td>';
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="ssm_change"><input type="hidden" name="request_id" value="' . (int) $r['id'] . '">';
 			wp_nonce_field( 'ssm_change' );
 			echo '<button class="button button-primary" name="decision" value="approve">Approve</button> <button class="button" name="decision" value="reject">Reject</button></form></td></tr>';

@@ -50,6 +50,7 @@ final class Plugin {
 			( new \SchoolSportsMeet\Admin\StartListsScreen() )->register();
 			( new \SchoolSportsMeet\Admin\JudgesScreen() )->register();
 			( new \SchoolSportsMeet\Admin\ChampionsScreen() )->register();
+			( new \SchoolSportsMeet\Admin\AwardsScreen() )->register();
 		}
 	}
 

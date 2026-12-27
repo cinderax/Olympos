@@ -20,10 +20,19 @@ final class StartListsScreen {
 			wp_die( 'Not allowed.', '', 403 );
 		}
 		check_admin_referer( 'ssm_draw' );
-		$error = ( new DrawService() )->generate( absint( $_POST['round_id'] ?? 0 ), absint( $_POST['lanes'] ?? 8 ) );
+		$draw  = new DrawService();
+		$event = absint( $_POST['event_id'] ?? 0 );
+		$lanes = absint( $_POST['lanes'] ?? 8 );
+		$from  = sanitize_key( $_POST['from'] ?? '' );
+		$error = $from ? $draw->advance( $event, $from, absint( $_POST['per_heat'] ?? 0 ), absint( $_POST['fastest'] ?? 0 ), $lanes ) : $draw->generate( $event, $lanes );
 		set_transient( 'ssm_draw_msg_' . get_current_user_id(), $error ?: 'Start list drawn.', MINUTE_IN_SECONDS );
 		wp_safe_redirect( admin_url( 'admin.php?page=ssm-start-lists' ) );
 		exit;
+	}
+
+	private function form( int $event_id ): void {
+		echo '<form method="post" style="margin:.5em 0" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="ssm_draw"><input type="hidden" name="event_id" value="' . $event_id . '">';
+		wp_nonce_field( 'ssm_draw' );
 	}
 
 	public function render(): void {
@@ -44,14 +53,23 @@ final class StartListsScreen {
 			if ( ! $e['entries_locked_at'] || ! $rounds ) {
 				continue;
 			}
-			$round = (int) $rounds[0]['id'];
-			$list  = ( new StartListRepository() )->for_round( $round );
-			$names = DrawService::labels( $e, array_column( $list, 'competitor_id' ), 'full' );
-			echo '<h2>' . esc_html( $e['code'] . ' ' . $e['name'] . ' · ' . $rounds[0]['name'] ) . '</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="ssm_draw"><input type="hidden" name="round_id" value="' . $round . '">';
-			wp_nonce_field( 'ssm_draw' );
-			echo '<label>Lanes <input type="number" name="lanes" value="8" min="1" max="100" style="width:5em"></label> <button class="button">' . ( $list ? 'Draw again' : 'Draw' ) . '</button></form>';
-			if ( $list ) {
-				echo '<table class="widefat striped"><thead><tr><th>Heat</th><th>Lane</th><th>Competitor</th><th>House</th><th>Result</th><th>Place</th></tr></thead><tbody>';
+			echo '<h2>' . esc_html( $e['code'] . ' ' . $e['name'] ) . '</h2>';
+			$this->form( (int) $e['id'] );
+			echo '<label>Lanes <input type="number" name="lanes" value="8" min="1" max="100" style="width:5em"></label> <button class="button">Draw first round from entries</button></form>';
+			foreach ( array( 'heat' => 'heats', 'semi' => 'semi-finals' ) as $kind => $label ) {
+				if ( ! DrawService::stage( (int) $e['id'], $kind ) ) {
+					continue;
+				}
+				$this->form( (int) $e['id'] );
+				echo '<input type="hidden" name="from" value="' . $kind . '">From the ' . esc_html( $label ) . ': top <input type="number" name="per_heat" value="2" min="0" style="width:4em"> in each, plus the next best <input type="number" name="fastest" value="0" min="0" style="width:4em">, lanes <input type="number" name="lanes" value="8" min="1" style="width:4em"> <button class="button">Move qualifiers on</button></form>';
+			}
+			foreach ( $rounds as $round ) {
+				$list = ( new StartListRepository() )->for_round( (int) $round['id'] );
+				if ( ! $list ) {
+					continue;
+				}
+				$names = DrawService::labels( $e, array_column( $list, 'competitor_id' ), 'full' );
+				echo '<h3>' . esc_html( $round['name'] ) . '</h3><table class="widefat striped"><thead><tr><th>Heat</th><th>Lane</th><th>Competitor</th><th>House</th><th>Result</th><th>Place</th></tr></thead><tbody>';
 				foreach ( $list as $r ) {
 					echo '<tr><td>' . (int) $r['heat'] . '</td><td>' . (int) $r['lane'] . '</td><td>' . esc_html( $names[ (int) $r['competitor_id'] ] ?? '?' ) . '</td><td>' . esc_html( $houses[ $r['house_id'] ] ?? '' ) . '</td><td></td><td></td></tr>';
 				}

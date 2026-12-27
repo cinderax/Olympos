@@ -29,6 +29,8 @@ final class EntryRulesScreen {
 				'per_athlete' => absint( $_POST['per_athlete'] ?? 0 ),
 				'per_house'   => absint( $_POST['per_house'] ?? 2 ),
 				'relay_size'  => max( 1, min( 10, absint( $_POST['relay_size'] ?? 4 ) ) ),
+				'relay_reserves' => min( 4, absint( $_POST['relay_reserves'] ?? 0 ) ),
+				'attempts'    => max( 1, min( 6, absint( $_POST['attempts'] ?? 3 ) ) ),
 				'type'        => array_map( 'absint', (array) ( $_POST['type'] ?? array() ) ),
 			),
 			false
@@ -65,6 +67,8 @@ final class EntryRulesScreen {
 			$this->row( 'Different limit for ' . $t['name'] . ' (0 = same)', 'type[' . $t['id'] . ']', $r['type'][ $t['id'] ] ?? 0 );
 		}
 		$this->row( 'Runners in a relay team', 'relay_size', $r['relay_size'] ?? 4 );
+		$this->row( 'Relay reserves allowed', 'relay_reserves', $r['relay_reserves'] ?? 0 );
+		$this->row( 'Attempts for jumps and throws', 'attempts', $r['attempts'] ?? 3 );
 		$this->row( 'Events per athlete (0 = no limit)', 'per_athlete', $r['per_athlete'] );
 		echo '</table>';
 		submit_button( 'Save rules' );
