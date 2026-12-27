@@ -64,6 +64,12 @@ final class EntryRepository {
 		return $out;
 	}
 
+	/** @return array<int, int> athlete id => house id */
+	public function approved_for_event( int $event_id ): array {
+		global $wpdb;
+		return array_map( 'intval', array_column( $wpdb->get_results( $wpdb->prepare( "SELECT participant_id, house_id FROM %i WHERE event_id = %d AND status = 'approved'", Tables::entries(), $event_id ), ARRAY_A ), 'house_id', 'participant_id' ) );
+	}
+
 	/** $column is fixed by the caller, never user input. */
 	public function count_for( string $column, int $id ): int {
 		global $wpdb;

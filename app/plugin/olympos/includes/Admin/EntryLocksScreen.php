@@ -2,7 +2,7 @@
 namespace SchoolSportsMeet\Admin;
 
 use SchoolSportsMeet\Capabilities;
-use SchoolSportsMeet\Repository\{EditionRepository, EntryRepository, EventRepository, LookupRepository};
+use SchoolSportsMeet\Repository\{EditionRepository, EntryRepository, EventRepository, LookupRepository, TeamRepository};
 use SchoolSportsMeet\Services\EntryService;
 
 defined( 'ABSPATH' ) || exit;
@@ -46,10 +46,11 @@ final class EntryLocksScreen {
 		echo '<p>Locking stops all adding, removing, submitting, approving and returning for that event. Anything not yet approved stays unapproved.</p>';
 		echo '<table class="widefat striped"><thead><tr><th>Event</th><th>Approved</th><th>Waiting for house teacher</th><th>Draft or returned</th><th>Entries</th></tr></thead><tbody>';
 		foreach ( ( new EventRepository() )->for_edition( $id, array( 'status' => 'active' ) ) as $e ) {
+			$c = $counts[ (int) $e['id'] ] ?? array();
 			if ( ! empty( $relay[ (int) $e['event_type_id'] ] ) ) {
-				continue;
+				$c = array_count_values( array_column( ( new TeamRepository() )->for_event( (int) $e['id'] ), 'status' ) );
 			}
-			$c      = ( $counts[ (int) $e['id'] ] ?? array() ) + array( 'draft' => 0, 'submitted' => 0, 'approved' => 0, 'returned' => 0 );
+			$c     += array( 'draft' => 0, 'submitted' => 0, 'approved' => 0, 'returned' => 0 );
 			$locked = (bool) $e['entries_locked_at'];
 			echo '<tr><td>' . esc_html( $e['code'] . ' ' . $e['name'] ) . '</td><td>' . (int) $c['approved'] . '</td><td>' . (int) $c['submitted'] . '</td><td>' . (int) ( $c['draft'] + $c['returned'] ) . '</td><td>';
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="ssm_entry_lock"><input type="hidden" name="event_id" value="' . (int) $e['id'] . '">';
