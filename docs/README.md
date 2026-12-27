@@ -13,6 +13,7 @@ Central source of truth for **C.W.W. Kannangara Central College · Mathugama** i
 - [Architecture Overview](architecture/overview.md) — Website layer (`olympos-theme`) vs. application layer (`olympos` plugin).
 - [Database Overview](database/README.md) — Ownership, migration policy, and pointer to the schema reference.
 - [Development & Deployment Workflow](workflows/development-and-deployment.md) — LocalWP setup, Git workflow, and migration/deployment options.
+- [Website Design & Preview](design/README.md) — Visual direction, theme implementation, plugin/data boundaries, and LocalWP preview checklist.
 
 ## Architecture Decision Records (ADRs)
 
