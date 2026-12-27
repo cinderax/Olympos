@@ -263,6 +263,10 @@ erDiagram
   SCORING_RULESETS ||--o{ SCORING_POINTS : defines
 ```
 
+## Migration 0012 (relay approval, start lists)
+
+`ssm_teams.status` (submitted or approved; teams made in WP Admin are approved). `ssm_start_list`: competitor (athlete ID, or team ID for relays), house, heat and lane for a round. No names. Judge assignments are user meta `ssm_events`.
+
 ## Migration 0011 (change requests)
 
 `ssm_change_requests`: one request to withdraw or replace one approved entry in a locked event. Holds athlete IDs and a staff-only reason (never audited). `new_participant_id` 0 means withdraw. Status: pending, approved, rejected.
