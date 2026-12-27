@@ -11,11 +11,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Custom hybrid WordPress theme scaffold at `app/theme/olympos-theme/` (classic PHP templates + `theme.json` design tokens, self-hosted fonts, accessible mobile nav, and defensive `[ssm_*]` shortcode integration).
 - Top-level documentation structure under `docs/architecture/`, `docs/database/`, `docs/workflows/`, and `docs/decisions/` (including master build plan `roadmap.md`, `meet-operations.md`, `system-design.md`, and ADRs `0001-separate-theme-and-plugin.md` and `0002-two-site-architecture.md` with confirmed subdomain `olympos.cwwkcc.lk`, approved English full names, manual DoB retention, configurable multi-category champions, and standard points-based team champion).
 - Repository-level `AGENTS.md`, `tests/README.md`, and expanded `.gitignore`.
+- Theme design and preview documentation in `docs/design/`, recording the user's screenshot-led visual direction, image workflow, shortcode/data boundary, and LocalWP review checklist.
 
 ### Changed
 
 - Reorganized repository to industry-standard layout: moved `plugin/olympos/` to `app/plugin/olympos/` (preserving Git history) and repointed LocalWP symlinks.
 - Updated `Author` header in `app/plugin/olympos/olympos.php` to `Cinderax`.
+- Reworked `olympos-theme` to follow the user's dark, photo-led screenshots with lime accents instead of the AI Studio HTML prototype; added a featured-image hero, labeled temporary photo artwork, and native Gallery block support. Meet data continues to come from guarded plugin shortcodes; bumped theme asset version to `0.3.0`.
 
 ## [1.5.0] - 2026-12-27
 
