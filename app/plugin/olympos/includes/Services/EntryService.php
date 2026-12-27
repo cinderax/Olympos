@@ -135,7 +135,7 @@ final class EntryService {
 	 *
 	 * @return array{0: string, 1: int} error or '', and the athlete id
 	 */
-	private function athlete_for( int $edition_id, int $house_id, array $event, array $rules, array $in, bool $takes_place ): array {
+	public function athlete_for( int $edition_id, int $house_id, array $event, array $rules, array $in, bool $takes_place ): array {
 		$ref = trim( (string) ( $in['school_ref'] ?? '' ) );
 		if ( '' === $ref ) {
 			return array( 'The admission number is required.', 0 );

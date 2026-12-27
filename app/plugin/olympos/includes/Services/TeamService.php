@@ -39,7 +39,7 @@ final class TeamService {
 	) {}
 
 	/** @param int[] $member_ids runners in running order */
-	public function create( int $event_id, int $house_id, string $name, array $member_ids ): Result {
+	public function create( int $event_id, int $house_id, string $name, array $member_ids, string $status = 'approved' ): Result {
 		$event = $this->relay_event( $event_id );
 		if ( is_string( $event ) ) {
 			return Result::failure( $event );
@@ -66,6 +66,7 @@ final class TeamService {
 				'event_id'    => $event_id,
 				'house_id'    => $house_id,
 				'name'        => $team_name,
+				'status'      => $status,
 				'row_version' => 1,
 				'created_at'  => $now,
 				'updated_at'  => $now,

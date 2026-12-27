@@ -35,10 +35,12 @@ final class EntryForm {
 		if ( ! $scope ) {
 			wp_die( 'You cannot make entries.', '', 403 );
 		}
-		$in = array_map( 'sanitize_text_field', wp_unslash( $_POST ) );
+		$in = array_map( 'sanitize_text_field', array_filter( wp_unslash( $_POST ), 'is_scalar' ) );
 		$captain = 'ssm_captain' === $scope[2];
 		$old     = array();
-		if ( ! empty( $in['remove'] ) ) {
+		if ( isset( $_POST['relay_add'] ) || isset( $_POST['relay_act'] ) ) {
+			$error = RelayForm::handle( $scope, wp_unslash( $_POST ) );
+		} elseif ( ! empty( $in['remove'] ) ) {
 			$open  = EntryService::rules( $scope[0] )['open'];
 			$error = $captain && $open && ( new EntryRepository() )->delete_editable( absint( $in['remove'] ), $scope[1] ) ? '' : 'That entry cannot be removed.';
 		} elseif ( ! empty( $in['change'] ) ) {
@@ -142,6 +144,6 @@ final class EntryForm {
 		if ( $waiting ) {
 			$out .= self::open_form() . self::button( 'move', $captain ? 'submit' : 'approve', $captain ? 'Submit all to house teacher' : 'Approve all waiting', true ) . '</form>';
 		}
-		return $out . '</section>';
+		return $out . '</section>' . RelayForm::render( $scope, self::open_form() );
 	}
 }

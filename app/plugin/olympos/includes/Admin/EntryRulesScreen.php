@@ -28,6 +28,7 @@ final class EntryRulesScreen {
 				'max_age'     => array_map( 'absint', (array) ( $_POST['max_age'] ?? array() ) ),
 				'per_athlete' => absint( $_POST['per_athlete'] ?? 0 ),
 				'per_house'   => absint( $_POST['per_house'] ?? 2 ),
+				'relay_size'  => max( 1, min( 10, absint( $_POST['relay_size'] ?? 4 ) ) ),
 				'type'        => array_map( 'absint', (array) ( $_POST['type'] ?? array() ) ),
 			),
 			false
@@ -63,6 +64,7 @@ final class EntryRulesScreen {
 		foreach ( ( new LookupRepository( 'event_types' ) )->for_edition( $id, false ) as $t ) {
 			$this->row( 'Different limit for ' . $t['name'] . ' (0 = same)', 'type[' . $t['id'] . ']', $r['type'][ $t['id'] ] ?? 0 );
 		}
+		$this->row( 'Runners in a relay team', 'relay_size', $r['relay_size'] ?? 4 );
 		$this->row( 'Events per athlete (0 = no limit)', 'per_athlete', $r['per_athlete'] );
 		echo '</table>';
 		submit_button( 'Save rules' );
