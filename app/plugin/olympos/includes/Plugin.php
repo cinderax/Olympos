@@ -44,6 +44,8 @@ final class Plugin {
 			( new Admin() )->register();
 			( new PeopleScreen() )->register();
 			( new \SchoolSportsMeet\Admin\EntryRulesScreen() )->register();
+			( new \SchoolSportsMeet\Admin\EntryLocksScreen() )->register();
+			( new \SchoolSportsMeet\Admin\ChangeRequestsScreen() )->register();
 		}
 	}
 

@@ -59,6 +59,10 @@ final class Tables {
 		return self::name( 'entries' );
 	}
 
+	public static function change_requests(): string {
+		return self::name( 'change_requests' );
+	}
+
 	public static function participants(): string {
 		return self::name( 'participants' );
 	}
@@ -91,6 +95,7 @@ final class Tables {
 			self::teams(),
 			self::participants(),
 			self::entries(),
+			self::change_requests(),
 			self::schedule_entries(),
 			self::rounds(),
 			self::events(),

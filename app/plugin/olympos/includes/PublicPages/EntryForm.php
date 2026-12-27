@@ -1,7 +1,7 @@
 <?php
 namespace SchoolSportsMeet\PublicPages;
 
-use SchoolSportsMeet\Repository\{EditionRepository, EntryRepository, EventRepository, HouseRepository, LookupRepository};
+use SchoolSportsMeet\Repository\{ChangeRequestRepository, EditionRepository, EntryRepository, EventRepository, HouseRepository, LookupRepository};
 use SchoolSportsMeet\Services\EntryService;
 
 defined( 'ABSPATH' ) || exit;
@@ -41,6 +41,9 @@ final class EntryForm {
 		if ( ! empty( $in['remove'] ) ) {
 			$open  = EntryService::rules( $scope[0] )['open'];
 			$error = $captain && $open && ( new EntryRepository() )->delete_editable( absint( $in['remove'] ), $scope[1] ) ? '' : 'That entry cannot be removed.';
+		} elseif ( ! empty( $in['change'] ) ) {
+			list( $kind, $id ) = array_pad( explode( ':', $in['change'] ), 2, 0 );
+			$error             = $captain ? 'Only the house teacher asks for changes.' : ( new EntryService() )->request_change( $scope[0], $scope[1], absint( $id ), $kind, $in );
 		} elseif ( ! empty( $in['move'] ) ) {
 			list( $do, $id ) = array_pad( explode( ':', $in['move'] ), 2, 0 );
 			$error           = ( new EntryService() )->transition( $scope[2], $scope[0], $scope[1], $do, absint( $id ), (string) ( $in['note'] ?? '' ) );
@@ -86,7 +89,7 @@ final class EntryForm {
 			$relay  = array_column( array_filter( ( new LookupRepository( 'event_types' ) )->for_edition( $scope[0] ), fn( $t ) => (int) $t['is_relay'] ), 'id' );
 			$events = '';
 			foreach ( ( new EventRepository() )->for_edition( $scope[0] ) as $e ) {
-				if ( 'active' === $e['status'] && ! in_array( $e['event_type_id'], $relay, false ) ) {
+				if ( 'active' === $e['status'] && ! $e['entries_locked_at'] && ! in_array( $e['event_type_id'], $relay, false ) ) {
 					$events .= '<option value="' . (int) $e['id'] . '"' . selected( (int) ( $old['event_id'] ?? 0 ), (int) $e['id'], false ) . '>' . esc_html( $e['name'] . ' (' . ( $count[ $e['id'] ] ?? 0 ) . ')' ) . '</option>';
 				}
 			}
@@ -105,17 +108,35 @@ final class EntryForm {
 		} elseif ( $captain ) {
 			$out .= '<p>Entries are closed.</p>';
 		}
-		$waiting = 0;
+		$waiting   = 0;
+		$requests  = ( new ChangeRequestRepository() )->latest_for_house( $scope[1] );
+		$divisions = '';
+		foreach ( ( new LookupRepository( 'divisions' ) )->for_edition( $scope[0], false ) as $d ) {
+			$divisions .= EntryService::is_open_division( $d['name'] ) ? '' : '<option value="' . (int) $d['id'] . '">' . esc_html( $d['name'] ) . '</option>';
+		}
 		foreach ( $mine as $m ) {
 			$actions = '';
-			if ( $captain && $rules['open'] && in_array( $m['status'], array( 'draft', 'returned' ), true ) ) {
+			$locked  = (bool) $m['entries_locked_at'];
+			if ( ! $locked && $captain && $rules['open'] && in_array( $m['status'], array( 'draft', 'returned' ), true ) ) {
 				++$waiting;
 				$actions = self::button( 'remove', $m['id'], 'Remove' );
-			} elseif ( ! $captain && 'submitted' === $m['status'] ) {
+			} elseif ( ! $locked && ! $captain && 'submitted' === $m['status'] ) {
 				++$waiting;
 				$actions = self::button( 'move', 'approve:' . $m['id'], 'Approve', true ) . '<input name="note" maxlength="190" placeholder="Reason to return" aria-label="Reason to return">' . self::button( 'move', 'return:' . $m['id'], 'Return' );
 			}
-			$out .= self::open_form() . '<span style="flex:1 1 100%"><strong>' . esc_html( $m['event_name'] ) . '</strong><br>' . esc_html( $m['display_name'] . ' · ' . $m['school_ref'] . ( $captain ? '' : ' · born ' . $m['date_of_birth'] ) . ' · ' . $m['status'] )
+			$request = $requests[ $m['id'] ] ?? '';
+			if ( $locked && ! $captain && 'approved' === $m['status'] && 'pending' !== $request ) {
+				$actions = '<details style="flex-basis:100%"><summary>Ask for a change</summary>'
+					. self::field( 'Reason (required)', '<input name="reason" maxlength="190">' )
+					. self::button( 'change', 'withdraw:' . $m['id'], 'Ask to withdraw' )
+					. '<p class="ssm-meta">To replace instead, give the new athlete. An athlete already added needs only the admission number.</p>'
+					. self::field( 'Admission number', '<input name="school_ref">' )
+					. self::field( 'Full name (English)', '<input name="name">' )
+					. self::field( 'Date of birth', '<input type="date" name="dob">' )
+					. self::field( 'Division', '<select name="division_id">' . $divisions . '</select>' )
+					. self::button( 'change', 'replace:' . $m['id'], 'Ask to replace' ) . '</details>';
+			}
+			$out .= self::open_form() . '<span style="flex:1 1 100%"><strong>' . esc_html( $m['event_name'] ) . '</strong><br>' . esc_html( $m['display_name'] . ' · ' . $m['school_ref'] . ( $captain ? '' : ' · born ' . $m['date_of_birth'] ) . ' · ' . $m['status'] . ( $locked ? ' · locked' : '' ) . ( $request ? ' · change ' . $request : '' ) )
 				. ( $m['return_note'] ? '<br><em>Returned: ' . esc_html( $m['return_note'] ) . '</em>' : '' ) . '</span>' . $actions . '</form>';
 		}
 		if ( $waiting ) {

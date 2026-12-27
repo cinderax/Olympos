@@ -30,6 +30,8 @@ final class Migrator {
 		7 => Migration0007::class,
 		8 => Migrations\Migration0008::class,
 		9 => Migrations\Migration0009::class,
+		10 => Migrations\Migration0010::class,
+		11 => Migrations\Migration0011::class,
 	);
 
 	public static function target_version(): int {
