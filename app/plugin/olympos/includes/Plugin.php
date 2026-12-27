@@ -38,6 +38,7 @@ final class Plugin {
 		( new LoginRedirect() )->register();
 		( new Staff() )->register();
 		( new PublicPages\EntryForm() )->register();
+		( new PublicPages\JudgeScreen() )->register();
 		( new Shortcodes( self::public_data() ) )->register();
 
 		if ( is_admin() ) {
@@ -46,6 +47,9 @@ final class Plugin {
 			( new \SchoolSportsMeet\Admin\EntryRulesScreen() )->register();
 			( new \SchoolSportsMeet\Admin\EntryLocksScreen() )->register();
 			( new \SchoolSportsMeet\Admin\ChangeRequestsScreen() )->register();
+			( new \SchoolSportsMeet\Admin\StartListsScreen() )->register();
+			( new \SchoolSportsMeet\Admin\JudgesScreen() )->register();
+			( new \SchoolSportsMeet\Admin\ChampionsScreen() )->register();
 		}
 	}
 

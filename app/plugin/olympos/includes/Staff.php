@@ -117,7 +117,7 @@ final class Staff {
 			$role  = self::ROLES[ $user->roles[0] ?? '' ] ?? 'Administrator';
 			$house = (string) get_user_meta( $user->ID, 'ssm_house', true );
 			return $out . '<h2 class="ssm-heading">' . esc_html( $user->display_name ) . '</h2><p>' . esc_html( $role . ( $house ? ' · ' . $house : '' ) )
-				. '</p><a class="ssm-btn" href="' . esc_url( wp_logout_url( (string) get_permalink() ) ) . '">Log out</a></section>' . PublicPages\EntryForm::render() . '</div>';
+				. '</p><a class="ssm-btn" href="' . esc_url( wp_logout_url( (string) get_permalink() ) ) . '">Log out</a></section>' . PublicPages\EntryForm::render() . PublicPages\JudgeScreen::render() . '</div>';
 		}
 		$out .= '<h2 class="ssm-heading">Sports Meet login</h2>';
 		if ( isset( $_GET['ssm_login'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
