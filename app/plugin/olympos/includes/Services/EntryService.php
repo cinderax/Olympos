@@ -251,7 +251,7 @@ final class EntryService {
 			$new     = 0;
 			if ( 'replace' === $kind ) {
 				$leg = (int) ( $in['leg_no'] ?? 0 );
-				if ( $leg < 1 || $leg > min( count( $members ), RelayService::size( self::rules( $edition_id ) ) ) ) {
+				if ( $leg < 1 || $leg > min( count( $members ), RelayService::size( self::rules( $edition_id ), (int) $event['event_type_id'] ) ) ) {
 					return 'Choose the runner to replace.';
 				}
 				list( $error, $new ) = $this->athlete_for( $edition_id, $house_id, $event, self::rules( $edition_id ), $in, false );
@@ -259,7 +259,7 @@ final class EntryService {
 					return $error;
 				}
 				// A reserve may move up; a runner already running may not.
-				if ( in_array( $new, array_slice( $members, 0, RelayService::size( self::rules( $edition_id ) ) ), true ) ) {
+				if ( in_array( $new, array_slice( $members, 0, RelayService::size( self::rules( $edition_id ), (int) $event['event_type_id'] ) ), true ) ) {
 					return 'That athlete is already running in this team.';
 				}
 			}

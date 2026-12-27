@@ -603,3 +603,41 @@
     padding-block: 0.3rem 0.7rem;
   }
 }
+
+/* Judge and team forms: thumb-sized fields on phones. */
+#ssm-judge fieldset,
+.ssm-team-form fieldset {
+  flex: 1 1 100%;
+  min-width: 0;
+  margin: 0 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid #c9c2b4;
+  border-radius: 6px;
+}
+#ssm-judge input:not([type="hidden"]),
+#ssm-judge select,
+.ssm-team-form input:not([type="hidden"]),
+.ssm-team-form select {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+  padding: 0.4rem 0.5rem;
+  margin: 0 0.25rem 0.5rem 0;
+}
+#ssm-judge input[name*="[attempts]"] {
+  width: 29%;
+}
+#ssm-judge input[name*="[position]"] {
+  width: 8.5rem;
+}
+.ssm-team-form input,
+.ssm-team-form select {
+  width: 100%;
+}
+#ssm-judge summary,
+.ssm-team-add summary {
+  min-height: 44px;
+  line-height: 44px;
+  cursor: pointer;
+}

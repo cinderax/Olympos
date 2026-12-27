@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class TeamService {
 
-	public const MAX_MEMBERS = 10;
+	public const MAX_MEMBERS = 30;
 
 	/** @param array<string, LookupRepository> $lookups needs event_types */
 	public function __construct(
@@ -173,7 +173,7 @@ final class TeamService {
 			return array( array(), array( 'Choose at least one runner.' ) );
 		}
 		if ( count( $ids ) > self::MAX_MEMBERS ) {
-			$errors[] = 'A team can have at most ' . self::MAX_MEMBERS . ' runners.';
+			$errors[] = 'A team can have at most ' . self::MAX_MEMBERS . ' players.';
 		}
 		if ( count( $ids ) !== count( array_unique( $ids ) ) ) {
 			$errors[] = 'The same athlete is listed more than once.';

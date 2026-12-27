@@ -22,7 +22,7 @@ final class TeamRepository extends BaseRepository {
 	/** @return array<int, array<string, mixed>> one house's teams with event name and lock */
 	public function for_house( int $house_id ): array {
 		global $wpdb;
-		return $wpdb->get_results( $wpdb->prepare( 'SELECT t.*, ev.name AS event_name, ev.entries_locked_at FROM %i t JOIN %i ev ON ev.id = t.event_id WHERE t.house_id = %d ORDER BY ev.name', $this->table(), Tables::events(), $house_id ), ARRAY_A );
+		return $wpdb->get_results( $wpdb->prepare( 'SELECT t.*, ev.name AS event_name, ev.event_type_id, ev.entries_locked_at FROM %i t JOIN %i ev ON ev.id = t.event_id WHERE t.house_id = %d ORDER BY ev.name', $this->table(), Tables::events(), $house_id ), ARRAY_A );
 	}
 
 	public function approve( int $id ): bool {

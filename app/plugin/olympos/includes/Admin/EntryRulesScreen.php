@@ -30,6 +30,8 @@ final class EntryRulesScreen {
 				'per_house'   => absint( $_POST['per_house'] ?? 2 ),
 				'relay_size'  => max( 1, min( 10, absint( $_POST['relay_size'] ?? 4 ) ) ),
 				'relay_reserves' => min( 4, absint( $_POST['relay_reserves'] ?? 0 ) ),
+				'team_size'     => array_filter( array_map( 'absint', (array) ( $_POST['team_size'] ?? array() ) ) ),
+				'team_reserves' => array_map( 'absint', array_filter( (array) ( $_POST['team_reserves'] ?? array() ), 'strlen' ) ),
 				'attempts'    => max( 1, min( 6, absint( $_POST['attempts'] ?? 3 ) ) ),
 				'type'        => array_map( 'absint', (array) ( $_POST['type'] ?? array() ) ),
 			),
@@ -66,8 +68,14 @@ final class EntryRulesScreen {
 		foreach ( ( new LookupRepository( 'event_types' ) )->for_edition( $id, false ) as $t ) {
 			$this->row( 'Different limit for ' . $t['name'] . ' (0 = same)', 'type[' . $t['id'] . ']', $r['type'][ $t['id'] ] ?? 0 );
 		}
-		$this->row( 'Runners in a relay team', 'relay_size', $r['relay_size'] ?? 4 );
-		$this->row( 'Relay reserves allowed', 'relay_reserves', $r['relay_reserves'] ?? 0 );
+		foreach ( ( new LookupRepository( 'event_types' ) )->for_edition( $id, false ) as $t ) {
+			if ( (int) $t['is_relay'] ) {
+				$this->row( 'Players in a ' . $t['name'] . ' team (empty = default)', 'team_size[' . $t['id'] . ']', $r['team_size'][ $t['id'] ] ?? '' );
+				$this->row( 'Reserves for ' . $t['name'] . ' (empty = default)', 'team_reserves[' . $t['id'] . ']', $r['team_reserves'][ $t['id'] ] ?? '' );
+			}
+		}
+		$this->row( 'Default team size', 'relay_size', $r['relay_size'] ?? 4 );
+		$this->row( 'Default reserves allowed', 'relay_reserves', $r['relay_reserves'] ?? 0 );
 		$this->row( 'Attempts for jumps and throws', 'attempts', $r['attempts'] ?? 3 );
 		$this->row( 'Events per athlete (0 = no limit)', 'per_athlete', $r['per_athlete'] );
 		echo '</table>';

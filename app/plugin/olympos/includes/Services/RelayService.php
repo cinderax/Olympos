@@ -12,12 +12,12 @@ final class RelayService {
 		return new TeamService( new TeamRepository(), new ParticipantRepository(), new EventRepository(), new HouseRepository(), array( 'event_types' => new LookupRepository( 'event_types' ) ), new EditionRepository(), new AuditLogger( new AuditRepository() ), new ResultRepository() );
 	}
 
-	public static function size( array $rules ): int {
-		return max( 1, min( TeamService::MAX_MEMBERS, (int) ( $rules['relay_size'] ?? 4 ) ) );
+	public static function size( array $rules, int $type_id = 0 ): int {
+		return max( 1, min( TeamService::MAX_MEMBERS, (int) ( $rules['team_size'][ $type_id ] ?? 0 ) ?: (int) ( $rules['relay_size'] ?? 4 ) ) );
 	}
 
-	public static function reserves( array $rules ): int {
-		return max( 0, min( 4, (int) ( $rules['relay_reserves'] ?? 0 ) ) );
+	public static function reserves( array $rules, int $type_id = 0 ): int {
+		return max( 0, min( 10, (int) ( $rules['team_reserves'][ $type_id ] ?? $rules['relay_reserves'] ?? 0 ) ) );
 	}
 
 	/** $legs: rows of school_ref, name, dob, division_id in running order. */
@@ -40,16 +40,16 @@ final class RelayService {
 					return 'Your house already has a team in this event.';
 				}
 			}
-			$size = self::size( $rules );
+			$size = self::size( $rules, (int) $event['event_type_id'] );
 			$legs = array_values( array_filter( $legs, fn( $l ) => '' !== trim( (string) ( $l['school_ref'] ?? '' ) ) ) );
-			if ( count( $legs ) < $size || count( $legs ) > $size + self::reserves( $rules ) ) {
-				return 'Fill in every runner.';
+			if ( count( $legs ) < $size || count( $legs ) > $size + self::reserves( $rules, (int) $event['event_type_id'] ) ) {
+				return 'Fill in every player.';
 			}
 			$ids = array();
 			foreach ( array_values( $legs ) as $i => $leg ) {
 				list( $error, $id ) = ( new EntryService() )->athlete_for( $edition_id, $house_id, $event, $rules, $leg, false );
 				if ( $error ) {
-					return 'Runner ' . ( $i + 1 ) . ': ' . $error;
+					return 'Player ' . ( $i + 1 ) . ': ' . $error;
 				}
 				$ids[] = $id;
 			}

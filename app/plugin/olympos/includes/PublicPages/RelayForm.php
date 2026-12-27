@@ -31,6 +31,14 @@ final class RelayForm {
 		return $service->add( $scope[0], $scope[1], absint( $post['event_id'] ?? 0 ), $legs );
 	}
 
+	private static function divisions( int $edition_id ): string {
+		$out = '';
+		foreach ( ( new LookupRepository( 'divisions' ) )->for_edition( $edition_id, false ) as $d ) {
+			$out .= EntryService::is_open_division( $d['name'] ) ? '' : '<option value="' . (int) $d['id'] . '">' . esc_html( $d['name'] ) . '</option>';
+		}
+		return $out;
+	}
+
 	/** @param array{0: int, 1: int, 2: string} $scope */
 	public static function render( array $scope, string $open_form ): string {
 		$captain = 'ssm_captain' === $scope[2];
@@ -40,39 +48,31 @@ final class RelayForm {
 			return '';
 		}
 		$teams = ( new TeamRepository() )->for_house( $scope[1] );
-		$out   = '<section class="ssm-card"><h2 class="ssm-heading">Relay teams</h2>';
+		$out   = '<section class="ssm-card"><h2 class="ssm-heading">Teams</h2>';
 		if ( $captain && $rules['open'] ) {
-			$options = '';
+			$divisions = self::divisions( $scope[0] );
+			// One form per event, because each sport has its own team size.
 			foreach ( ( new EventRepository() )->for_edition( $scope[0] ) as $e ) {
-				if ( 'active' === $e['status'] && ! $e['entries_locked_at'] && in_array( $e['event_type_id'], $relay, false ) && ! in_array( $e['id'], array_column( $teams, 'event_id' ), false ) ) {
-					$options .= '<option value="' . (int) $e['id'] . '">' . esc_html( $e['name'] ) . '</option>';
+				if ( 'active' !== $e['status'] || $e['entries_locked_at'] || ! in_array( $e['event_type_id'], $relay, false ) || in_array( $e['id'], array_column( $teams, 'event_id' ), false ) ) {
+					continue;
 				}
-			}
-			if ( $options ) {
-				$divisions = '';
-				foreach ( ( new LookupRepository( 'divisions' ) )->for_edition( $scope[0], false ) as $d ) {
-					$divisions .= EntryService::is_open_division( $d['name'] ) ? '' : '<option value="' . (int) $d['id'] . '">' . esc_html( $d['name'] ) . '</option>';
-				}
-				$out .= $open_form . '<label class="ssm-filter-field" style="flex-basis:100%">Event<select name="event_id">' . $options . '</select></label>';
-				$size = RelayService::size( $rules );
-				for ( $i = 0; $i < $size + RelayService::reserves( $rules ); $i++ ) {
+				$size = RelayService::size( $rules, (int) $e['event_type_id'] );
+				$out .= '<details class="ssm-team-add"><summary>Add a team: ' . esc_html( $e['name'] ) . '</summary><div class="ssm-team-form">' . $open_form . '<input type="hidden" name="event_id" value="' . (int) $e['id'] . '">';
+				for ( $i = 0; $i < $size + RelayService::reserves( $rules, (int) $e['event_type_id'] ); $i++ ) {
 					$n    = "leg[{$i}]";
-					$out .= '<fieldset style="flex-basis:100%"><legend>' . ( $i < $size ? 'Runner ' . ( $i + 1 ) : 'Reserve ' . ( $i - $size + 1 ) . ' (optional)' ) . '</legend>'
+					$out .= '<fieldset style="flex-basis:100%"><legend>' . ( $i < $size ? 'Player ' . ( $i + 1 ) : 'Reserve ' . ( $i - $size + 1 ) . ' (optional)' ) . '</legend>'
 						. '<input name="' . $n . '[school_ref]" placeholder="Admission number" aria-label="Admission number"' . ( $i < $size ? ' required' : '' ) . '> '
 						. '<input name="' . $n . '[name]" placeholder="Full name (new athletes)" aria-label="Full name"> '
 						. '<input type="date" name="' . $n . '[dob]" aria-label="Date of birth"> '
 						. '<select name="' . $n . '[division_id]" aria-label="Division">' . $divisions . '</select></fieldset>';
 				}
-				$out .= '<button class="ssm-btn" name="relay_add" value="1">Send team to house teacher</button></form>';
+				$out .= '<button class="ssm-btn" name="relay_add" value="1">Send team to house teacher</button></form></div></details>';
 			}
 		}
 		$people = new ParticipantRepository();
 		$repo   = new TeamRepository();
 		$requests  = ( new ChangeRequestRepository() )->latest_teams( $scope[1] );
-		$divisions = '';
-		foreach ( ( new LookupRepository( 'divisions' ) )->for_edition( $scope[0], false ) as $d ) {
-			$divisions .= EntryService::is_open_division( $d['name'] ) ? '' : '<option value="' . (int) $d['id'] . '">' . esc_html( $d['name'] ) . '</option>';
-		}
+		$divisions = self::divisions( $scope[0] );
 		foreach ( $teams as $t ) {
 			$ids     = $repo->member_ids( (int) $t['id'] );
 			$rows    = $people->find_many( $ids );
@@ -89,11 +89,11 @@ final class RelayForm {
 			$request = $requests[ $t['id'] ] ?? '';
 			if ( ! $captain && $t['entries_locked_at'] && 'approved' === $t['status'] && 'pending' !== $request ) {
 				$legs = '';
-				foreach ( array_slice( $ids, 0, RelayService::size( $rules ) ) as $i => $id ) {
-					$legs .= '<option value="' . ( $i + 1 ) . '">' . esc_html( 'Runner ' . ( $i + 1 ) . ': ' . ( $rows[ $id ]['display_name'] ?? '?' ) ) . '</option>';
+				foreach ( array_slice( $ids, 0, RelayService::size( $rules, (int) $t['event_type_id'] ) ) as $i => $id ) {
+					$legs .= '<option value="' . ( $i + 1 ) . '">' . esc_html( 'Player ' . ( $i + 1 ) . ': ' . ( $rows[ $id ]['display_name'] ?? '?' ) ) . '</option>';
 				}
 				$actions = '<details style="flex-basis:100%"><summary>Ask for a change</summary>'
-					. '<input name="reason" placeholder="Reason (required)" aria-label="Reason" maxlength="190"> <select name="leg_no" aria-label="Runner to replace">' . $legs . '</select> '
+					. '<input name="reason" placeholder="Reason (required)" aria-label="Reason" maxlength="190"> <select name="leg_no" aria-label="Player to replace">' . $legs . '</select> '
 					. '<input name="school_ref" placeholder="Replacement admission number" aria-label="Admission number"> <input name="name" placeholder="Full name (new athletes)" aria-label="Full name"> <input type="date" name="dob" aria-label="Date of birth"> <select name="division_id" aria-label="Division">' . $divisions . '</select> '
 					. '<button class="ssm-btn" name="relay_change" value="replace:' . (int) $t['id'] . '">Ask to replace</button> <button class="ssm-btn ssm-btn-secondary" name="relay_change" value="withdraw:' . (int) $t['id'] . '">Ask to withdraw team</button></details>';
 			}
