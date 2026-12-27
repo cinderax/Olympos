@@ -202,5 +202,21 @@ same( 'leading at is prefixed', "'@cmd", Csv::safe_cell( '@cmd' ) );
 same( 'initials formatting', 'A. K. Perera', NameFormatter::display( 'Amal Kumara Perera', 'initials' ) );
 same( 'hidden formatting', 'Athlete', NameFormatter::display( 'Amal Kumara Perera', 'hidden' ) );
 
+require_once dirname( __DIR__, 2 ) . '/includes/Domain/Draw.php';
+require_once $dir . 'Champions.php';
+
+// Draw: 5 runners, 3 lanes => 2 heats of 3 and 2. With no shuffling, house 1 (ids 1,2,3) alternates heats.
+$d = SchoolSportsMeet\Domain\Draw::heats( array( 1 => 1, 2 => 1, 3 => 1, 4 => 2, 5 => 2 ), 3, fn( $l ) => $l );
+$h = array_column( $d, 'heat', 'id' );
+same( 'draw makes two heats', array( 1 => 1, 3 => 1, 5 => 1, 2 => 2, 4 => 2 ), $h );
+same( 'draw lanes start at one', array( 1, 2, 3, 1, 2 ), array_column( $d, 'lane' ) );
+same( 'draw with nobody', array(), SchoolSportsMeet\Domain\Draw::heats( array(), 8, fn( $l ) => $l ) );
+
+// Champions: athlete 2 has two golds; 1 and 3 have one gold each and tie for second.
+$m = fn( $id, $medal ) => array( 'group' => 'g', 'id' => $id, 'medal' => $medal );
+$c = SchoolSportsMeet\Domain\Scoring\Champions::rank( array( $m( 1, 'gold' ), $m( 2, 'gold' ), $m( 2, 'gold' ), $m( 3, 'gold' ), $m( 4, 'silver' ) ) )['g'];
+same( 'champion order', array( 2, 1, 3, 4 ), array_column( $c, 'id' ) );
+same( 'champion ties share a rank', array( 1, 2, 2, 4 ), array_column( $c, 'rank' ) );
+
 echo "\nUNIT RESULT: $pass passed, $fail failed\n";
 exit( $fail > 0 ? 1 : 0 );
