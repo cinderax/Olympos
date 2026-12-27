@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'OLYMPOS_THEME_VERSION', '0.1.0' );
+define( 'OLYMPOS_THEME_VERSION', '0.4.0' );
 
 require_once get_template_directory() . '/inc/template-tags.php';
 
@@ -53,6 +53,14 @@ function olympos_theme_setup(): void {
 	);
 }
 add_action( 'after_setup_theme', 'olympos_theme_setup' );
+
+/**
+ * Add a defensive shortcode for plugin components used in Elementor content.
+ */
+function olympos_theme_register_component_shortcode(): void {
+	add_shortcode( 'olympos_component', 'olympos_theme_component_shortcode' );
+}
+add_action( 'init', 'olympos_theme_register_component_shortcode' );
 
 /**
  * Enqueue self-hosted fonts, stylesheet, and lightweight navigation script.

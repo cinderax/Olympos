@@ -41,10 +41,39 @@ function olympos_theme_render_shortcode( string $tag, array $atts = array(), str
 }
 
 /**
+ * Render an allow-listed Olympos shortcode from a page builder.
+ *
+ * @param array<string, string> $atts Shortcode attributes.
+ */
+function olympos_theme_component_shortcode( array $atts = array() ): string {
+	$atts = shortcode_atts( array( 'name' => '' ), $atts, 'olympos_component' );
+	$components = array(
+		'ssm_countdown'      => 'The countdown is currently unavailable.',
+		'ssm_standings'      => 'House standings are currently unavailable.',
+		'ssm_timetable'      => 'The event timetable is currently unavailable.',
+		'ssm_results'        => 'Approved results are currently unavailable.',
+		'ssm_announcements'  => 'Official announcements are currently unavailable.',
+	);
+	$tag = sanitize_key( (string) $atts['name'] );
+	if ( ! isset( $components[ $tag ] ) ) {
+		return '<p class="ol-notice">' . esc_html( 'Choose a supported Olympos component.' ) . '</p>';
+	}
+
+	$shortcode_atts = array();
+	if ( 'ssm_standings' === $tag ) {
+		$shortcode_atts['show_medals'] = 1;
+	} elseif ( in_array( $tag, array( 'ssm_results', 'ssm_announcements' ), true ) ) {
+		$shortcode_atts['limit'] = 3;
+	}
+
+	return '<div class="ol-shortcode-shell">' . olympos_theme_render_shortcode( $tag, $shortcode_atts, $components[ $tag ] ) . '</div>';
+}
+
+/**
  * Check whether the current post content already contains any Olympos plugin shortcode.
  */
 function olympos_theme_content_has_ssm_shortcode( string $content ): bool {
-	return str_contains( $content, '[ssm_' );
+	return str_contains( $content, '[ssm_' ) || has_shortcode( $content, 'olympos_component' );
 }
 
 /**
