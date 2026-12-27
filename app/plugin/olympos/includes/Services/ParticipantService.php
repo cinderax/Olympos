@@ -12,6 +12,8 @@ use SchoolSportsMeet\Support\Diff;
 use SchoolSportsMeet\Support\Result;
 use SchoolSportsMeet\Support\Time;
 
+use SchoolSportsMeet\Repository\EntryRepository;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -136,6 +138,9 @@ final class ParticipantService {
 		}
 		if ( $this->teams->count_with_participant( $id ) > 0 ) {
 			return Result::failure( 'This athlete is in a relay team. Remove them from the team first, or deactivate them instead.' );
+		}
+		if ( ( new EntryRepository() )->count_for( 'participant_id', $id ) > 0 ) {
+			return Result::failure( 'This athlete has event entries, so they cannot be deleted. Remove the entries first, or deactivate them instead.' );
 		}
 		if ( ! $this->participants->delete( $id ) ) {
 			return Result::failure( 'The athlete could not be deleted.' );

@@ -11,6 +11,8 @@ use SchoolSportsMeet\Support\Diff;
 use SchoolSportsMeet\Support\Result;
 use SchoolSportsMeet\Support\Time;
 
+use SchoolSportsMeet\Repository\EntryRepository;
+
 defined( 'ABSPATH' ) || exit;
 
 /** Rules for events. Creating an event also creates its default single round. */
@@ -207,6 +209,9 @@ final class EventService {
 		}
 		if ( null !== $this->results && $this->results->count_for_event( $id ) > 0 ) {
 			return Result::failure( 'Results have been entered for this event, so it cannot be deleted. Cancel it instead.' );
+		}
+		if ( ( new EntryRepository() )->count_for( 'event_id', $id ) > 0 ) {
+			return Result::failure( 'Athletes are entered in this event, so it cannot be deleted. Cancel it instead.' );
 		}
 		if ( ! $this->events->delete_cascade( $id ) ) {
 			return Result::failure( 'The event could not be deleted.' );
