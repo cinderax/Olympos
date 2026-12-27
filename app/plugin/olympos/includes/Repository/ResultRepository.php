@@ -162,4 +162,12 @@ final class ResultRepository extends BaseRepository {
 		$rows    = $wpdb->get_results( $wpdb->prepare( $sql, $edition_id ), ARRAY_A ); // phpcs:ignore WordPress.DB
 		return is_array( $rows ) ? $rows : array();
 	}
+
+	/** Individual medals from approved results, grouped by the event's age group and division. */
+	public function approved_medals( int $edition_id ): array {
+		global $wpdb;
+		$t   = '\\SchoolSportsMeet\\Database\\Tables';
+		$sql = "SELECT CONCAT(ev.age_group_id, ':', ev.division_id) AS grp, r.participant_id, r.medal FROM %i r JOIN %i s ON s.id = r.result_set_id JOIN %i ro ON ro.id = s.round_id JOIN %i ev ON ev.id = ro.event_id WHERE ev.edition_id = %d AND s.status = 'approved' AND r.participant_id IS NOT NULL AND r.medal IS NOT NULL";
+		return $wpdb->get_results( $wpdb->prepare( $sql, $t::results(), $t::result_sets(), $t::rounds(), $t::events(), $edition_id ), ARRAY_A );
+	}
 }
