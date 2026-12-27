@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Heat to semi-final and final qualifiers, field attempts with countback, relay reserves and change requests, bonus house points, and a switch to hide public standings (`Migration0013`).
 - Relay team entries with house teacher approval, first-round start lists, judge assignment and a judge result screen, and an individual medal report (`Migration0012`).
 - Change requests: a house teacher asks to withdraw or replace a locked entry and an administrator decides (`Migration0011`). Events and athletes with entries can no longer be deleted.
 - Event-by-event entry locking for the meet teacher (**Sports Meet > Entry locks**, `Migration0010`). Locked events refuse adding, removing and status changes; lock and unlock are audited.
