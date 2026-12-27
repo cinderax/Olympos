@@ -263,6 +263,14 @@ erDiagram
   SCORING_RULESETS ||--o{ SCORING_POINTS : defines
 ```
 
+## Migration 0011 (change requests)
+
+`ssm_change_requests`: one request to withdraw or replace one approved entry in a locked event. Holds athlete IDs and a staff-only reason (never audited). `new_participant_id` 0 means withdraw. Status: pending, approved, rejected.
+
+## Migration 0010 (entry locks)
+
+`ssm_events.entries_locked_at` (UTC, NULL while open). Set and cleared only through `EntryService::set_lock()`; both are audited. While set, the event's entries cannot be added, removed or change status.
+
 ## Migration 0008 (entries)
 
 The school decided to store `date_of_birth` on athletes to work out age groups. It is staff-only: never public, exported or written to the audit log. `ssm_entries` holds one row per athlete per event (unique).
