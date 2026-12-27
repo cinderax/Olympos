@@ -1,8 +1,8 @@
 <?php
 namespace SchoolSportsMeet\PublicPages;
 
-use SchoolSportsMeet\Repository\{ChangeRequestRepository, EditionRepository, EntryRepository, EventRepository, HouseRepository, LookupRepository};
-use SchoolSportsMeet\Services\EntryService;
+use SchoolSportsMeet\Repository\{ChangeRequestRepository, EditionRepository, ParticipantRepository, EntryRepository, EventRepository, HouseRepository, LookupRepository};
+use SchoolSportsMeet\Services\{ClashService, EntryService};
 
 defined( 'ABSPATH' ) || exit;
 
@@ -143,6 +143,15 @@ final class EntryForm {
 		}
 		if ( $waiting ) {
 			$out .= self::open_form() . self::button( 'move', $captain ? 'submit' : 'approve', $captain ? 'Submit all to house teacher' : 'Approve all waiting', true ) . '</form>';
+		}
+		$clashes = ClashService::for_edition( $scope[0], $scope[1] );
+		if ( $clashes ) {
+			$people = ( new ParticipantRepository() )->find_many( array_column( $clashes, 'athlete' ) );
+			$out   .= '<p class="ssm-note" role="alert">Timetable clashes:';
+			foreach ( $clashes as $c ) {
+				$out .= '<br>' . esc_html( ( $people[ $c['athlete'] ]['display_name'] ?? '?' ) . ': ' . $c['a'] . ' and ' . $c['b'] . ' are at the same time.' );
+			}
+			$out .= '</p>';
 		}
 		return $out . '</section>' . RelayForm::render( $scope, self::open_form() );
 	}

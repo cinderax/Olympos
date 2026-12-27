@@ -70,6 +70,17 @@ final class EntryRepository {
 		return array_map( 'intval', array_column( $wpdb->get_results( $wpdb->prepare( "SELECT participant_id, house_id FROM %i WHERE event_id = %d AND status = 'approved'", Tables::entries(), $event_id ), ARRAY_A ), 'house_id', 'participant_id' ) );
 	}
 
+	/** @return array<int, int[]> athlete id => event ids, from individual entries and teams */
+	public function events_by_athlete( int $edition_id, int $house_id = 0 ): array {
+		global $wpdb;
+		$sql = 'SELECT participant_id, event_id FROM %i WHERE edition_id = %d AND (%d = 0 OR house_id = %d) UNION SELECT m.participant_id, t.event_id FROM %i m JOIN %i t ON t.id = m.team_id WHERE t.edition_id = %d AND (%d = 0 OR t.house_id = %d)';
+		$out = array();
+		foreach ( $wpdb->get_results( $wpdb->prepare( $sql, Tables::entries(), $edition_id, $house_id, $house_id, Tables::team_members(), Tables::teams(), $edition_id, $house_id, $house_id ), ARRAY_A ) as $r ) {
+			$out[ (int) $r['participant_id'] ][] = (int) $r['event_id'];
+		}
+		return $out;
+	}
+
 	/** $column is fixed by the caller, never user input. */
 	public function count_for( string $column, int $id ): int {
 		global $wpdb;
