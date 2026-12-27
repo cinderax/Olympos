@@ -263,6 +263,10 @@ erDiagram
   SCORING_RULESETS ||--o{ SCORING_POINTS : defines
 ```
 
+## Options added without a migration
+
+`ssm_champions_{edition}`: champion categories. `ssm_bars_{round}`: high jump bar heights in mm. High jump marks are stored in `ssm_attempts.marks` as `height=mark`.
+
 ## Migration 0013 (attempts, awards, relay changes)
 
 `ssm_attempts`: a judge's attempts per result set and competitor. `ssm_house_awards`: bonus points in hundredths, counted in standings but not medals; `award_key` stops a champion bonus being given twice. `ssm_change_requests` gains `team_id` and `leg`. Hiding public standings is option `ssm_hide_standings_{edition}`.
