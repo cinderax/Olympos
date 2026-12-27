@@ -43,6 +43,9 @@ final class EntryRulesScreen {
 	public function render(): void {
 		$edition = ( new EditionRepository() )->current();
 		echo '<div class="wrap ssm-wrap"><h1>Entry rules</h1>';
+		if ( isset( $_GET['saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			echo '<div class="notice notice-success"><p>Rules saved.</p></div>';
+		}
 		if ( ! $edition ) {
 			echo '<p>Make a meet current first.</p></div>';
 			return;
