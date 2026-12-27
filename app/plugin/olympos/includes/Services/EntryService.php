@@ -226,6 +226,54 @@ final class EntryService {
 		}
 	}
 
+	/** The same for one approved relay team: swap one runner, or withdraw the team. */
+	public function request_team_change( int $edition_id, int $house_id, int $team_id, string $kind, array $in ): string {
+		$teams = new TeamRepository();
+		$team  = $teams->find( $team_id );
+		$event = $team ? ( new EventRepository() )->find( (int) $team['event_id'] ) : null;
+		if ( ! $event || (int) $team['house_id'] !== $house_id || (int) $team['edition_id'] !== $edition_id || 'approved' !== $team['status'] || ! $event['entries_locked_at'] ) {
+			return 'Only an approved team in a locked event can have a change request.';
+		}
+		$reason = trim( (string) ( $in['reason'] ?? '' ) );
+		if ( '' === $reason || ! in_array( $kind, array( 'withdraw', 'replace' ), true ) ) {
+			return 'Write a reason for the change.';
+		}
+		if ( ! $this->entries->lock( $house_id, true ) ) {
+			return 'Busy. Please try again.';
+		}
+		try {
+			$requests = new ChangeRequestRepository();
+			if ( $requests->has_pending_team( $team_id ) ) {
+				return 'A change for this team is already waiting.';
+			}
+			$members = $teams->member_ids( $team_id );
+			$leg     = 0;
+			$new     = 0;
+			if ( 'replace' === $kind ) {
+				$leg = (int) ( $in['leg_no'] ?? 0 );
+				if ( $leg < 1 || $leg > min( count( $members ), RelayService::size( self::rules( $edition_id ) ) ) ) {
+					return 'Choose the runner to replace.';
+				}
+				list( $error, $new ) = $this->athlete_for( $edition_id, $house_id, $event, self::rules( $edition_id ), $in, false );
+				if ( $error ) {
+					return $error;
+				}
+				// A reserve may move up; a runner already running may not.
+				if ( in_array( $new, array_slice( $members, 0, RelayService::size( self::rules( $edition_id ) ) ), true ) ) {
+					return 'That athlete is already running in this team.';
+				}
+			}
+			$id = $requests->insert( array( 'edition_id' => $edition_id, 'house_id' => $house_id, 'event_id' => (int) $event['id'], 'entry_id' => 0, 'team_id' => $team_id, 'leg' => $leg, 'participant_id' => $leg ? $members[ $leg - 1 ] : 0, 'new_participant_id' => $new, 'reason' => mb_substr( $reason, 0, 190 ), 'requested_by' => get_current_user_id(), 'created_at' => Time::now_utc() ) );
+			if ( ! $id ) {
+				return 'The request could not be saved.';
+			}
+			( new AuditLogger( new AuditRepository() ) )->record( 'change.requested', 'change_request', $id, $edition_id );
+			return '';
+		} finally {
+			$this->entries->lock( $house_id, false );
+		}
+	}
+
 	/** An administrator approves or rejects. A replacement is checked again against today's rules. */
 	public function decide_change( int $request_id, bool $approve ): string {
 		if ( ! current_user_can( Capabilities::MANAGE_SETTINGS ) ) {
@@ -241,7 +289,11 @@ final class EntryService {
 			return 'Busy. Please try again.';
 		}
 		try {
-			$new = (int) $request['new_participant_id'];
+			$new  = (int) $request['new_participant_id'];
+			$team = (int) $request['team_id'];
+			if ( $approve && $requests->has_results( (int) $request['event_id'], (int) $request['participant_id'], $team ) ) {
+				return 'Results have already been recorded, so this cannot change. Reject this request.';
+			}
 			if ( $approve && $new ) {
 				$edition_id = (int) $request['edition_id'];
 				$athlete    = ( new ParticipantRepository() )->find( $new );
@@ -254,7 +306,21 @@ final class EntryService {
 					return $error;
 				}
 			}
-			if ( ! $requests->decide( $request, $approve ? 'approved' : 'rejected', get_current_user_id(), Time::now_utc() ) ) {
+			$members = array();
+			if ( $approve && $team && $new ) {
+				$members = ( new TeamRepository() )->member_ids( $team );
+				$leg     = (int) $request['leg'] - 1;
+				if ( ( $members[ $leg ] ?? 0 ) !== (int) $request['participant_id'] ) {
+					return 'The team has changed since this was requested. Reject this request.';
+				}
+				$other = ( new TeamRepository() )->team_of_participant( (int) $request['event_id'], $new, $team );
+				if ( $other ) {
+					return 'The replacement is in another team for this event.';
+				}
+				$members[ $leg ] = $new;
+				$members         = array_values( array_unique( $members ) ); // A reserve who moves up leaves the reserve list.
+			}
+			if ( ! $requests->decide( $request, $approve ? 'approved' : 'rejected', get_current_user_id(), Time::now_utc(), $members ) ) {
 				return 'The entry has changed since this was requested. Reject this request.';
 			}
 			( new AuditLogger( new AuditRepository() ) )->record( $approve ? 'change.approved' : 'change.rejected', 'change_request', $request_id, (int) $request['edition_id'] );

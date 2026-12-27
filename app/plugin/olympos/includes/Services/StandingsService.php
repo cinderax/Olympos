@@ -43,6 +43,8 @@ final class StandingsService {
 			}
 		}
 
+		$totals = Standings::add_awards( $totals, ( new \SchoolSportsMeet\Repository\AwardRepository() )->totals( $edition_id ) );
+
 		$decorate = static function ( array $rows ) use ( $names, $colour, $codes, $emblems ): array {
 			foreach ( $rows as &$row ) {
 				$hid               = (int) $row['house_id'];

@@ -16,6 +16,10 @@ final class RelayService {
 		return max( 1, min( TeamService::MAX_MEMBERS, (int) ( $rules['relay_size'] ?? 4 ) ) );
 	}
 
+	public static function reserves( array $rules ): int {
+		return max( 0, min( 4, (int) ( $rules['relay_reserves'] ?? 0 ) ) );
+	}
+
 	/** $legs: rows of school_ref, name, dob, division_id in running order. */
 	public function add( int $edition_id, int $house_id, int $event_id, array $legs ): string {
 		$rules = EntryService::rules( $edition_id );
@@ -36,7 +40,9 @@ final class RelayService {
 					return 'Your house already has a team in this event.';
 				}
 			}
-			if ( count( $legs ) !== self::size( $rules ) ) {
+			$size = self::size( $rules );
+			$legs = array_values( array_filter( $legs, fn( $l ) => '' !== trim( (string) ( $l['school_ref'] ?? '' ) ) ) );
+			if ( count( $legs ) < $size || count( $legs ) > $size + self::reserves( $rules ) ) {
 				return 'Fill in every runner.';
 			}
 			$ids = array();

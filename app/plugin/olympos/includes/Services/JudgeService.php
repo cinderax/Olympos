@@ -2,7 +2,9 @@
 namespace SchoolSportsMeet\Services;
 
 use SchoolSportsMeet\Capabilities;
-use SchoolSportsMeet\Repository\{AuditRepository, EditionRepository, EventRepository, LookupRepository, ParticipantRepository, ResultRepository, ResultSetRepository, RoundRepository, ScoringRepository, StartListRepository, TeamRepository};
+use SchoolSportsMeet\Domain\Scoring\Attempts;
+use SchoolSportsMeet\Support\Performance;
+use SchoolSportsMeet\Repository\{AttemptRepository, AuditRepository, EditionRepository, EventRepository, LookupRepository, ParticipantRepository, ResultRepository, ResultSetRepository, RoundRepository, ScoringRepository, StartListRepository, TeamRepository};
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,6 +24,13 @@ final class JudgeService {
 		update_user_meta( $user_id, 'ssm_events', array_values( array_filter( array_map( 'absint', $event_ids ) ) ) );
 		( new AuditLogger( new AuditRepository() ) )->record( 'judge.assigned', 'user', $user_id );
 		return '';
+	}
+
+	public function is_distance( int $round_id ): bool {
+		$round = ( new RoundRepository() )->find( $round_id );
+		$event = $round ? ( new EventRepository() )->find( (int) $round['event_id'] ) : null;
+		$type  = $event ? ( new LookupRepository( 'event_types' ) )->find( (int) $event['event_type_id'] ) : null;
+		return $type && 'distance' === $type['measure'];
 	}
 
 	public static function results(): ResultService {
@@ -62,6 +71,39 @@ final class JudgeService {
 		if ( ( $set ? (int) $set['row_version'] : 0 ) !== $version ) {
 			return 'These results changed while you were working. Check them and save again.';
 		}
+		$marks = array();
+		if ( $this->is_distance( $round_id ) ) {
+			$legal = array();
+			foreach ( $rows as $i => $row ) {
+				$tries = array_map( fn( $v ) => strtolower( trim( (string) $v ) ), array_slice( (array) ( $row['attempts'] ?? array() ), 0, 6 ) );
+				if ( ! array_filter( $tries, 'strlen' ) ) {
+					continue;
+				}
+				$id = (int) $row['competitor'];
+				foreach ( $tries as $n => $try ) {
+					if ( '' === $try || 'x' === $try || '-' === $try ) {
+						continue;
+					}
+					list( $value, $error ) = Performance::parse( $try, 'distance' );
+					if ( $error || null === $value ) {
+						return 'Row ' . ( $i + 1 ) . ', attempt ' . ( $n + 1 ) . ': use a distance, x for a foul or - for a pass.';
+					}
+					$legal[ $id ][] = $value;
+				}
+				$marks[ $id ] = $tries;
+				$rows[ $i ]['performance'] = empty( $legal[ $id ] ) ? '' : Performance::format( max( $legal[ $id ] ), 'distance' );
+				if ( empty( $legal[ $id ] ) && 'finished' === ( $row['outcome'] ?? 'finished' ) ) {
+					$rows[ $i ]['outcome'] = 'nr';
+				}
+			}
+			// With no places typed, work them out with countback on the next best marks.
+			if ( ! array_filter( array_column( $rows, 'position' ), 'strlen' ) ) {
+				$places = Attempts::places( $legal );
+				foreach ( $rows as $i => $row ) {
+					$rows[ $i ]['position'] = (string) ( $places[ (int) $row['competitor'] ] ?? '' );
+				}
+			}
+		}
 		$service = self::results();
 		if ( ! $set ) {
 			$started = $service->start( $round_id );
@@ -73,6 +115,9 @@ final class JudgeService {
 		$saved = $service->save( (int) $set['id'], $rows, (int) $set['row_version'] );
 		if ( ! $saved->ok ) {
 			return implode( ' ', (array) $saved->errors );
+		}
+		foreach ( $marks as $id => $tries ) {
+			( new AttemptRepository() )->save( (int) $set['id'], $id, $tries );
 		}
 		if ( $submit ) {
 			$sent = $service->submit( (int) $set['id'] );

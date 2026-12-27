@@ -84,7 +84,7 @@ final class PublicDataService {
 	 */
 	public function standings_data( array $edition ): array {
 		$edition_id = (int) $edition['id'];
-		return $this->cached(
+		$data       = $this->cached(
 			$edition_id,
 			'standings',
 			function () use ( $edition_id ): array {
@@ -102,6 +102,10 @@ final class PublicDataService {
 				return $data;
 			}
 		);
+		if ( AwardService::hidden( $edition_id ) ) {
+			$data = array( 'standings' => array(), 'medals' => array(), 'hidden' => true ) + $data;
+		}
+		return $data;
 	}
 
 	/**
