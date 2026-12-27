@@ -45,11 +45,11 @@ $t( 'teacher approves', '' === $rs->act( 'ssm_house_teacher', $ed, $houses[0], $
 
 // Draw.
 $draw = new DrawService();
-$t( 'no draw while unlocked', '' !== $draw->generate( $round, 8 ) );
+$t( 'no draw while unlocked', '' !== $draw->generate( $eid, 8 ) );
 $es->set_lock( $ed, $eid, true );
 $es->set_lock( $ed, $relay, true );
-$t( 'draw', '' === ( $x = $draw->generate( $round, 8 ) ), $x );
-$t( 'relay draw', '' === ( $x = $draw->generate( $rround, 8 ) ), $x );
+$t( 'draw', '' === ( $x = $draw->generate( $eid, 8 ) ), $x );
+$t( 'relay draw', '' === ( $x = $draw->generate( $relay, 8 ) ), $x );
 $list = ( new StartListRepository() )->for_round( $round );
 $t( 'everyone drawn', 2 === count( $list ) );
 
@@ -79,7 +79,7 @@ $t( 'double submit refused', '' !== $js->record( $round, $rows, (int) $set['row_
 wp_set_current_user( $admin );
 $res = JudgeService::results()->approve( (int) $set['id'] );
 $t( 'approved', $res->ok, wp_json_encode( $res->errors ) );
-$t( 'draw frozen after results', '' !== $draw->generate( $round, 8 ) );
+$t( 'draw frozen after results', '' !== $draw->generate( $eid, 8 ) );
 $medals = ( new ResultRepository() )->approved_medals( $ed );
 $t( 'medals counted', 2 === count( $medals ) );
 
@@ -95,4 +95,87 @@ update_user_meta( $captain, 'ssm_house', 'A' ); // Red has no relay team yet.
 $es->set_lock( $ed, $relay, false );
 wp_set_current_user( $captain );
 $t( 'captain screen has relay form', str_contains( SchoolSportsMeet\PublicPages\EntryForm::render(), 'Runner 4' ) );
+// ---- Heats into a final, field attempts, relay changes, awards.
+wp_set_current_user( $admin );
+$jump  = $insert( Tables::lookup( 'event_types' ), array( 'edition_id' => $ed, 'name' => 'Long Jump', 'measure' => 'distance', 'rank_order' => 'highest_wins' ) );
+$long  = $insert( Tables::events(), array( 'edition_id' => $ed, 'code' => 'LJ', 'name' => 'Long Jump', 'event_type_id' => $jump, 'age_group_id' => $event['age_group_id'], 'division_id' => $event['division_id'], 'status' => 'active' ) );
+$mk    = fn( $name, $kind, $seq ) => $insert( Tables::rounds(), array( 'event_id' => $long, 'name' => $name, 'kind' => $kind, 'sequence' => $seq, 'counts_for_scoring' => 'final' === $kind ? 1 : 0 ) );
+$h1    = $mk( 'Heat 1', 'heat', 1 );
+$h2    = $mk( 'Heat 2', 'heat', 2 );
+$final = $mk( 'Final', 'final', 3 );
+foreach ( $houses as $i => $h ) {
+	foreach ( array( 'a', 'b' ) as $x ) {
+		$es->add( $ed, $h, $long, array( 'school_ref' => "J$i$x", 'name' => "Test Jumper $i $x", 'dob' => '2015-05-05', 'division_id' => $event['division_id'] ) );
+	}
+	$es->transition( 'ssm_captain', $ed, $h, 'submit' );
+	$es->transition( 'ssm_house_teacher', $ed, $h, 'approve' );
+}
+$es->set_lock( $ed, $long, true );
+$t( 'heats drawn', '' === ( $x = $draw->generate( $long, 8 ) ), $x );
+$lists = new StartListRepository();
+$t( 'two in each heat', 2 === count( $lists->for_round( $h1 ) ) && 2 === count( $lists->for_round( $h2 ) ) );
+$t( 'no qualifiers before approval', '' !== $draw->advance( $long, 'heat', 1, 0, 8 ) );
+$js->assign( $judge, array( $long ) );
+foreach ( array( $h1, $h2 ) as $heat ) {
+	$rows = array();
+	foreach ( $lists->for_round( $heat ) as $i => $c ) {
+		// Same best mark; the first has the better second mark and must win on countback.
+		$rows[] = array( 'competitor' => $c['competitor_id'], 'position' => '', 'outcome' => 'finished', 'attempts' => array( '4.50', 'x', $i ? '4.00' : '4.20' ) );
+	}
+	wp_set_current_user( $judge );
+	$t( 'bad attempt refused', '' !== $js->record( $heat, array( array( 'attempts' => array( 'far' ) ) + $rows[0] ), 0, false ) );
+	$t( 'attempts saved', '' === ( $x = $js->record( $heat, $rows, 0, false ) ), $x );
+	$set = ( new ResultSetRepository() )->open_for_round( $heat );
+	$got = array_column( ( new ResultRepository() )->for_set( (int) $set['id'] ), null, 'participant_id' );
+	$t( 'countback places', 1 === (int) $got[ $rows[0]['competitor'] ]['position'] && 2 === (int) $got[ $rows[1]['competitor'] ]['position'] );
+	$t( 'attempts shown again', str_contains( SchoolSportsMeet\PublicPages\JudgeScreen::render(), 'value="4.20"' ) );
+	$js->record( $heat, $rows, (int) $set['row_version'], true );
+	wp_set_current_user( $admin );
+	$t( 'heat approved', JudgeService::results()->approve( (int) $set['id'] )->ok );
+}
+$t( 'qualifiers moved', '' === ( $x = $draw->advance( $long, 'heat', 1, 0, 8 ) ), $x );
+$t( 'two in the final', 2 === count( $lists->for_round( $final ) ) );
+
+// Relay reserve and change request.
+$rules = EntryService::rules( $ed );
+update_option( 'ssm_entry_rules_' . $ed, array( 'relay_reserves' => 1 ) + $rules );
+$legs5 = array_map( fn( $n ) => array( 'school_ref' => "Q$n", 'name' => "Test Q $n", 'dob' => '2015-05-05', 'division_id' => $event['division_id'] ), range( 1, 5 ) );
+$t( 'team with reserve', '' === ( $x = $rs->add( $ed, $houses[1], $relay, $legs5 ) ), $x );
+$teams = new TeamRepository();
+$tid   = (int) $teams->for_house( $houses[1] )[0]['id'];
+$rs->act( 'ssm_house_teacher', $ed, $houses[1], $tid, 'approve' );
+$es->set_lock( $ed, $relay, true );
+$draw->generate( $relay, 8 );
+$before = $teams->member_ids( $tid );
+$in     = array( 'reason' => 'Injured', 'leg_no' => 2, 'school_ref' => 'Q5' );
+$t( 'relay change asked', '' === ( $x = $es->request_team_change( $ed, $houses[1], $tid, 'replace', $in ) ), $x );
+$last = fn() => (int) $wpdb->get_var( 'SELECT MAX(id) FROM ' . Tables::change_requests() );
+$t( 'relay change approved', '' === ( $x = $es->decide_change( $last(), true ) ), $x );
+$after = $teams->member_ids( $tid );
+$t( 'reserve moved up', 4 === count( $after ) && $after[1] === $before[4] );
+$es->request_team_change( $ed, $houses[1], $tid, 'withdraw', $in );
+$t( 'team withdrawn', '' === $es->decide_change( $last(), true ) && ! $teams->find( $tid ) );
+$t( 'withdrawn team off the start list', ! in_array( $tid, array_map( 'intval', array_column( $lists->for_round( $rround ), 'competitor_id' ) ), true ) );
+
+// Awards and hiding.
+$awards = new SchoolSportsMeet\Services\AwardService();
+$stand  = new SchoolSportsMeet\Services\StandingsService( new ResultRepository(), new HouseRepository(), new EditionRepository(), new SchoolSportsMeet\Repository\ScoringRepository() );
+$points = fn() => array_column( $stand->for_edition( $ed )['standings'], 'points', 'house_id' )[ $houses[0] ];
+$was    = $points();
+$t( 'award given', '' === $awards->give( $ed, $houses[0], '2.5', 'March past' ) && $points() === $was + 250 );
+$t( 'champion bonus once', '' === $awards->give( $ed, $houses[0], '3', 'Champion bonus', 'champion:x:1' ) && '' !== $awards->give( $ed, $houses[0], '3', 'Champion bonus', 'champion:x:1' ) );
+$wpdb->update( Tables::editions(), array( 'public_visible' => 1 ), array( 'id' => $ed ) );
+$t( 'standings visible to public', str_contains( do_shortcode( '[ssm_standings]' ), '<table' ) );
+$awards->set_hidden( $ed, true );
+$html = do_shortcode( '[ssm_standings]' );
+$t( 'standings hidden', str_contains( $html, 'hidden for now' ) && ! str_contains( $html, '<table' ) );
+wp_set_current_user( 0 );
+$t( 'visitor cannot give points', '' !== $awards->give( $ed, $houses[0], '9', 'x' ) );
+wp_set_current_user( $admin );
+foreach ( array( 'Awards' => 'March past', 'Champions' => 'Bonus to house', 'StartLists' => 'Heat 2' ) as $screen => $needle ) {
+	$class = "SchoolSportsMeet\\Admin\\{$screen}Screen";
+	ob_start();
+	( new $class() )->render();
+	$t( "$screen screen", str_contains( ob_get_clean(), $needle ) );
+}
 echo "MEET RESULT: $ok passed, $bad failed\n";
