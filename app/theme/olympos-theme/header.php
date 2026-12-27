@@ -24,13 +24,8 @@ defined( 'ABSPATH' ) || exit;
 				<?php the_custom_logo(); ?>
 			<?php endif; ?>
 			<span class="ol-brand-text">
-				<span class="ol-brand-title"><?php bloginfo( 'name' ); ?></span>
-				<?php
-				$tagline = get_bloginfo( 'description', 'display' );
-				if ( $tagline ) :
-					?>
-					<span class="ol-brand-tagline"><?php echo esc_html( $tagline ); ?></span>
-				<?php endif; ?>
+				<span class="ol-brand-title">OLYMPOS</span>
+				<span class="ol-brand-tagline">C.W.W. Kannangara Central College</span>
 			</span>
 		</a>
 
@@ -51,6 +46,7 @@ defined( 'ABSPATH' ) || exit;
 			);
 			?>
 		</nav>
+
 	</div>
 </header>
 

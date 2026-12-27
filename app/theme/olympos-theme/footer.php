@@ -13,13 +13,8 @@ defined( 'ABSPATH' ) || exit;
 	<div class="ol-container">
 		<div class="ol-footer-inner">
 			<div>
-				<p class="ol-footer-title"><?php bloginfo( 'name' ); ?></p>
-				<?php
-				$tagline = get_bloginfo( 'description', 'display' );
-				if ( $tagline ) :
-					?>
-					<p><?php echo esc_html( $tagline ); ?></p>
-				<?php endif; ?>
+				<p class="ol-footer-title">OLYMPOS</p>
+				<p>C.W.W. Kannangara Central College · Mathugama</p>
 			</div>
 
 			<?php if ( has_nav_menu( 'footer' ) ) : ?>
@@ -39,7 +34,7 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 
 		<div class="ol-footer-bottom">
-			&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?>.
+			&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> OLYMPOS · C.W.W. Kannangara Central College.
 		</div>
 	</div>
 </footer>
