@@ -38,7 +38,7 @@ final class EntryForm {
 		$in = array_map( 'sanitize_text_field', array_filter( wp_unslash( $_POST ), 'is_scalar' ) );
 		$captain = 'ssm_captain' === $scope[2];
 		$old     = array();
-		if ( isset( $_POST['relay_add'] ) || isset( $_POST['relay_act'] ) ) {
+		if ( isset( $_POST['relay_add'] ) || isset( $_POST['relay_act'] ) || isset( $_POST['relay_change'] ) ) {
 			$error = RelayForm::handle( $scope, wp_unslash( $_POST ) );
 		} elseif ( ! empty( $in['remove'] ) ) {
 			$open  = EntryService::rules( $scope[0] )['open'];

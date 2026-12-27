@@ -312,6 +312,10 @@ final class Shortcodes {
 		$out .= '<p class="ssm-meta">Official approved results only (' . esc_html( (string) $data['approved_count'] ) . ' round(s) scored). Ranking rule: ' . esc_html( $basis_text ) . '. Updated: ' . esc_html( $updated ) . '.</p>';
 		$out .= '<div class="ssm-live-status visually-hidden" role="status" aria-live="polite"></div>';
 
+		if ( ! empty( $data['hidden'] ) ) {
+			return $out . '<p class="ssm-empty-text">Standings are hidden for now.</p></section>';
+		}
+
 		if ( empty( $data['standings'] ) ) {
 			$out .= '<p class="ssm-empty-text">Houses will appear here once configured.</p></section>';
 			return $out;

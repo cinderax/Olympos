@@ -1,7 +1,7 @@
 <?php
 namespace SchoolSportsMeet\PublicPages;
 
-use SchoolSportsMeet\Repository\{EventRepository, LookupRepository, ParticipantRepository, TeamRepository};
+use SchoolSportsMeet\Repository\{ChangeRequestRepository, EventRepository, LookupRepository, ParticipantRepository, TeamRepository};
 use SchoolSportsMeet\Services\{EntryService, RelayService};
 
 defined( 'ABSPATH' ) || exit;
@@ -15,6 +15,11 @@ final class RelayForm {
 		if ( ! empty( $post['relay_act'] ) ) {
 			list( $do, $id ) = array_pad( explode( ':', sanitize_text_field( $post['relay_act'] ) ), 2, 0 );
 			return $service->act( $scope[2], $scope[0], $scope[1], absint( $id ), $do );
+		}
+		if ( ! empty( $post['relay_change'] ) ) {
+			list( $kind, $id ) = array_pad( explode( ':', sanitize_text_field( $post['relay_change'] ) ), 2, 0 );
+			$in                = array_map( 'sanitize_text_field', array_filter( $post, 'is_scalar' ) );
+			return 'ssm_house_teacher' === $scope[2] ? ( new EntryService() )->request_team_change( $scope[0], $scope[1], absint( $id ), $kind, $in ) : 'Only the house teacher asks for changes.';
 		}
 		if ( 'ssm_captain' !== $scope[2] ) {
 			return 'Only the captain enters teams.';
@@ -49,10 +54,11 @@ final class RelayForm {
 					$divisions .= EntryService::is_open_division( $d['name'] ) ? '' : '<option value="' . (int) $d['id'] . '">' . esc_html( $d['name'] ) . '</option>';
 				}
 				$out .= $open_form . '<label class="ssm-filter-field" style="flex-basis:100%">Event<select name="event_id">' . $options . '</select></label>';
-				for ( $i = 0; $i < RelayService::size( $rules ); $i++ ) {
+				$size = RelayService::size( $rules );
+				for ( $i = 0; $i < $size + RelayService::reserves( $rules ); $i++ ) {
 					$n    = "leg[{$i}]";
-					$out .= '<fieldset style="flex-basis:100%"><legend>Runner ' . ( $i + 1 ) . '</legend>'
-						. '<input name="' . $n . '[school_ref]" placeholder="Admission number" aria-label="Admission number" required> '
+					$out .= '<fieldset style="flex-basis:100%"><legend>' . ( $i < $size ? 'Runner ' . ( $i + 1 ) : 'Reserve ' . ( $i - $size + 1 ) . ' (optional)' ) . '</legend>'
+						. '<input name="' . $n . '[school_ref]" placeholder="Admission number" aria-label="Admission number"' . ( $i < $size ? ' required' : '' ) . '> '
 						. '<input name="' . $n . '[name]" placeholder="Full name (new athletes)" aria-label="Full name"> '
 						. '<input type="date" name="' . $n . '[dob]" aria-label="Date of birth"> '
 						. '<select name="' . $n . '[division_id]" aria-label="Division">' . $divisions . '</select></fieldset>';
@@ -62,6 +68,11 @@ final class RelayForm {
 		}
 		$people = new ParticipantRepository();
 		$repo   = new TeamRepository();
+		$requests  = ( new ChangeRequestRepository() )->latest_teams( $scope[1] );
+		$divisions = '';
+		foreach ( ( new LookupRepository( 'divisions' ) )->for_edition( $scope[0], false ) as $d ) {
+			$divisions .= EntryService::is_open_division( $d['name'] ) ? '' : '<option value="' . (int) $d['id'] . '">' . esc_html( $d['name'] ) . '</option>';
+		}
 		foreach ( $teams as $t ) {
 			$ids     = $repo->member_ids( (int) $t['id'] );
 			$rows    = $people->find_many( $ids );
@@ -75,7 +86,18 @@ final class RelayForm {
 					$actions .= '<button class="ssm-btn ssm-btn-secondary" name="relay_act" value="remove:' . (int) $t['id'] . '">' . ( $captain ? 'Remove' : 'Reject' ) . '</button>';
 				}
 			}
-			$out .= $open_form . '<span style="flex:1 1 100%"><strong>' . esc_html( $t['event_name'] ) . '</strong><br>' . esc_html( $names . ' · ' . $t['status'] . ( $t['entries_locked_at'] ? ' · locked' : '' ) ) . '</span>' . $actions . '</form>';
+			$request = $requests[ $t['id'] ] ?? '';
+			if ( ! $captain && $t['entries_locked_at'] && 'approved' === $t['status'] && 'pending' !== $request ) {
+				$legs = '';
+				foreach ( array_slice( $ids, 0, RelayService::size( $rules ) ) as $i => $id ) {
+					$legs .= '<option value="' . ( $i + 1 ) . '">' . esc_html( 'Runner ' . ( $i + 1 ) . ': ' . ( $rows[ $id ]['display_name'] ?? '?' ) ) . '</option>';
+				}
+				$actions = '<details style="flex-basis:100%"><summary>Ask for a change</summary>'
+					. '<input name="reason" placeholder="Reason (required)" aria-label="Reason" maxlength="190"> <select name="leg_no" aria-label="Runner to replace">' . $legs . '</select> '
+					. '<input name="school_ref" placeholder="Replacement admission number" aria-label="Admission number"> <input name="name" placeholder="Full name (new athletes)" aria-label="Full name"> <input type="date" name="dob" aria-label="Date of birth"> <select name="division_id" aria-label="Division">' . $divisions . '</select> '
+					. '<button class="ssm-btn" name="relay_change" value="replace:' . (int) $t['id'] . '">Ask to replace</button> <button class="ssm-btn ssm-btn-secondary" name="relay_change" value="withdraw:' . (int) $t['id'] . '">Ask to withdraw team</button></details>';
+			}
+			$out .= $open_form . '<span style="flex:1 1 100%"><strong>' . esc_html( $t['event_name'] ) . '</strong><br>' . esc_html( $names . ' · ' . $t['status'] . ( $t['entries_locked_at'] ? ' · locked' : '' ) . ( $request ? ' · change ' . $request : '' ) ) . '</span>' . $actions . '</form>';
 		}
 		return $out . '</section>';
 	}
