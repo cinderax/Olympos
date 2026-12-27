@@ -232,5 +232,27 @@ $base = array( 1 => array( 'house_id' => 1, 'points' => 500, 'gold' => 1, 'silve
 same( 'awards add points only', array( 1 => array( 'house_id' => 1, 'points' => 750, 'gold' => 1, 'silver' => 0, 'bronze' => 0 ) ), Standings::add_awards( $base, array( 1 => 250, 7 => 100 ) ) );
 same( 'points from text', array( 500, 250, null, null ), array_map( array( Standings::class, 'points_from_text' ), array( '5', '2.5', '-1', 'ten' ) ) );
 
+require_once $dir . 'HighJump.php';
+require_once dirname( __DIR__, 2 ) . '/includes/Domain/Clashes.php';
+// All clear 1.20. 1 and 2 clear 1.30; 2 needed fewer tries there. 3 and 4 tie at 1.20 but 4 failed once less.
+$hj = SchoolSportsMeet\Domain\Scoring\HighJump::rank( array(
+	1 => array( 1200 => 'o', 1300 => 'xxo' ),
+	2 => array( 1200 => 'o', 1300 => 'o' ),
+	3 => array( 1200 => 'xxo', 1300 => 'xxx' ),
+	4 => array( 1200 => 'xo', 1300 => 'xxx' ),
+	5 => array( 1200 => 'xxx' ),
+) );
+same( 'high jump places', array( 1 => 2, 2 => 1, 3 => 4, 4 => 3 ), array_map( fn( $r ) => $r['place'], $hj ) );
+
+// Slots 0-10 and 5-15 overlap; 15-20 does not.
+$slot = fn( $e, $a, $b ) => array( 'event' => $e, 'start' => $a, 'end' => $b );
+same( 'clashes', array( array( 'athlete' => 7, 'a' => 1, 'b' => 2 ) ), SchoolSportsMeet\Domain\Clashes::find( array( 7 => array( 2, 1, 3 ) ), array( $slot( 1, 0, 10 ), $slot( 2, 5, 15 ), $slot( 3, 15, 20 ) ) ) );
+
+// By points, 2 leads; needing one first place removes 2.
+$p = fn( $id, $medal, $points ) => array( 'group' => 'g', 'id' => $id, 'medal' => $medal, 'points' => $points );
+$rows = array( $p( 1, 'gold', 500 ), $p( 2, 'silver', 300 ), $p( 2, 'silver', 300 ) );
+same( 'champion by points', 2, SchoolSportsMeet\Domain\Scoring\Champions::rank( $rows, 'points' )['g'][0]['id'] );
+same( 'champion needs a first', array( 1 ), array_column( SchoolSportsMeet\Domain\Scoring\Champions::rank( $rows, 'points', 1 )['g'], 'id' ) );
+
 echo "\nUNIT RESULT: $pass passed, $fail failed\n";
 exit( $fail > 0 ? 1 : 0 );

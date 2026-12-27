@@ -2,7 +2,7 @@
 namespace SchoolSportsMeet\Services;
 
 use SchoolSportsMeet\Capabilities;
-use SchoolSportsMeet\Domain\Scoring\Attempts;
+use SchoolSportsMeet\Domain\Scoring\{Attempts, HighJump};
 use SchoolSportsMeet\Support\Performance;
 use SchoolSportsMeet\Repository\{AttemptRepository, AuditRepository, EditionRepository, EventRepository, LookupRepository, ParticipantRepository, ResultRepository, ResultSetRepository, RoundRepository, ScoringRepository, StartListRepository, TeamRepository};
 
@@ -26,11 +26,11 @@ final class JudgeService {
 		return '';
 	}
 
-	public function is_distance( int $round_id ): bool {
+	public function measure( int $round_id ): string {
 		$round = ( new RoundRepository() )->find( $round_id );
 		$event = $round ? ( new EventRepository() )->find( (int) $round['event_id'] ) : null;
 		$type  = $event ? ( new LookupRepository( 'event_types' ) )->find( (int) $event['event_type_id'] ) : null;
-		return $type && 'distance' === $type['measure'];
+		return (string) ( $type['measure'] ?? '' );
 	}
 
 	public static function results(): ResultService {
@@ -51,6 +51,7 @@ final class JudgeService {
 	 * @param int                               $version row_version the judge loaded, 0 if nothing was saved yet
 	 */
 	public function record( int $round_id, array $rows, int $version, bool $submit ): string {
+		$rows = array_values( $rows );
 		if ( ! self::may_enter( $round_id ) ) {
 			return 'This event is not assigned to you.';
 		}
@@ -71,8 +72,40 @@ final class JudgeService {
 		if ( ( $set ? (int) $set['row_version'] : 0 ) !== $version ) {
 			return 'These results changed while you were working. Check them and save again.';
 		}
-		$marks = array();
-		if ( $this->is_distance( $round_id ) ) {
+		$marks   = array();
+		$measure = $this->measure( $round_id );
+		if ( 'height' === $measure && array_filter( array_column( $rows, 'jumps' ) ) ) {
+			$cards = array();
+			foreach ( $rows as $i => $row ) {
+				$card = array();
+				foreach ( (array) ( $row['jumps'] ?? array() ) as $height => $mark ) {
+					if ( ! in_array( $mark, HighJump::MARKS, true ) || (int) $height <= 0 ) {
+						return 'Row ' . ( $i + 1 ) . ': choose the jumps from the lists.';
+					}
+					$card[ (int) $height ] = $mark;
+				}
+				if ( array_filter( $card, 'strlen' ) ) {
+					$cards[ (int) $row['competitor'] ] = $card;
+					$marks[ (int) $row['competitor'] ] = array_map( fn( $h, $m ) => $h . '=' . $m, array_keys( $card ), $card );
+				}
+			}
+			$ranked = HighJump::rank( $cards );
+			$auto   = ! array_filter( array_column( $rows, 'position' ), 'strlen' );
+			foreach ( $rows as $i => $row ) {
+				$id = (int) $row['competitor'];
+				if ( ! isset( $cards[ $id ] ) ) {
+					continue;
+				}
+				$rows[ $i ]['performance'] = isset( $ranked[ $id ] ) ? Performance::format( $ranked[ $id ]['best'], 'height' ) : '';
+				if ( $auto ) {
+					$rows[ $i ]['position'] = (string) ( $ranked[ $id ]['place'] ?? '' );
+				}
+				if ( ! isset( $ranked[ $id ] ) && 'finished' === ( $row['outcome'] ?? 'finished' ) ) {
+					$rows[ $i ]['outcome'] = 'nr';
+				}
+			}
+		}
+		if ( 'distance' === $measure ) {
 			$legal = array();
 			foreach ( $rows as $i => $row ) {
 				$tries = array_map( fn( $v ) => strtolower( trim( (string) $v ) ), array_slice( (array) ( $row['attempts'] ?? array() ), 0, 6 ) );
@@ -103,6 +136,10 @@ final class JudgeService {
 					$rows[ $i ]['position'] = (string) ( $places[ (int) $row['competitor'] ] ?? '' );
 				}
 			}
+		}
+		// A draft saved during a field event leaves out those who have not started yet.
+		if ( ! $submit && in_array( $measure, array( 'distance', 'height' ), true ) ) {
+			$rows = array_values( array_filter( $rows, fn( $r ) => '' !== ( $r['performance'] ?? '' ) . ( $r['position'] ?? '' ) || 'finished' !== ( $r['outcome'] ?? 'finished' ) ) );
 		}
 		$service = self::results();
 		if ( ! $set ) {
