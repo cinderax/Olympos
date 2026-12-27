@@ -67,6 +67,14 @@ final class Tables {
 		return self::name( 'start_list' );
 	}
 
+	public static function house_awards(): string {
+		return self::name( 'house_awards' );
+	}
+
+	public static function attempts(): string {
+		return self::name( 'attempts' );
+	}
+
 	public static function participants(): string {
 		return self::name( 'participants' );
 	}
@@ -101,6 +109,8 @@ final class Tables {
 			self::entries(),
 			self::change_requests(),
 			self::start_list(),
+			self::house_awards(),
+			self::attempts(),
 			self::schedule_entries(),
 			self::rounds(),
 			self::events(),

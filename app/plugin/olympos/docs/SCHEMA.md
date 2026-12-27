@@ -263,6 +263,10 @@ erDiagram
   SCORING_RULESETS ||--o{ SCORING_POINTS : defines
 ```
 
+## Migration 0013 (attempts, awards, relay changes)
+
+`ssm_attempts`: a judge's attempts per result set and competitor. `ssm_house_awards`: bonus points in hundredths, counted in standings but not medals; `award_key` stops a champion bonus being given twice. `ssm_change_requests` gains `team_id` and `leg`. Hiding public standings is option `ssm_hide_standings_{edition}`.
+
 ## Migration 0012 (relay approval, start lists)
 
 `ssm_teams.status` (submitted or approved; teams made in WP Admin are approved). `ssm_start_list`: competitor (athlete ID, or team ID for relays), house, heat and lane for a round. No names. Judge assignments are user meta `ssm_events`.
