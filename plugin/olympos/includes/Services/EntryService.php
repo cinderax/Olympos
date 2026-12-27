@@ -41,6 +41,42 @@ final class EntryService {
 		return 0;
 	}
 
+	/** Checked again at approval, in case rules or athlete details changed. */
+	public static function still_eligible( array $rules, array $entry ): bool {
+		if ( $entry['event_age_group'] && self::age_group( $rules, (string) $entry['date_of_birth'] ) !== (int) $entry['event_age_group'] ) {
+			return false;
+		}
+		$wanted = $entry['event_division'] ? ( new LookupRepository( 'divisions' ) )->find( (int) $entry['event_division'] ) : null;
+		return ! $wanted || self::is_open_division( (string) $wanted['name'] ) || (int) $wanted['id'] === (int) $entry['athlete_division'];
+	}
+
+	/** $role decides what is allowed. The house comes from the account. Returns an error or ''. */
+	public function transition( string $role, int $edition_id, int $house_id, string $do, int $id = 0, string $note = '' ): string {
+		$done = 0;
+		if ( 'ssm_captain' === $role && 'submit' === $do ) {
+			if ( ! self::rules( $edition_id )['open'] ) {
+				return 'Entries are closed.';
+			}
+			$done = $this->entries->move( $house_id, 'draft', 'submitted' ) + $this->entries->move( $house_id, 'returned', 'submitted' );
+		} elseif ( 'ssm_house_teacher' === $role && 'approve' === $do ) {
+			foreach ( $this->entries->for_house( $edition_id, $house_id ) as $e ) {
+				if ( 'submitted' === $e['status'] && ( ! $id || (int) $e['id'] === $id ) && self::still_eligible( self::rules( $edition_id ), $e ) ) {
+					$done += $this->entries->move( $house_id, 'submitted', 'approved', (int) $e['id'] );
+				}
+			}
+		} elseif ( 'ssm_house_teacher' === $role && 'return' === $do && $id ) {
+			if ( '' === trim( $note ) ) {
+				return 'Write a reason before returning an entry.';
+			}
+			$done = $this->entries->move( $house_id, 'submitted', 'returned', $id, mb_substr( $note, 0, 190 ) );
+		}
+		if ( ! $done ) {
+			return 'Nothing was changed. Check the entry is still waiting and eligible.';
+		}
+		( new AuditLogger( new AuditRepository() ) )->record( 'entry.' . $do, 'house', $house_id, $edition_id );
+		return '';
+	}
+
 	public function add( int $edition_id, int $house_id, int $event_id, array $in ): string {
 		$rules = self::rules( $edition_id );
 		if ( ! $rules['open'] ) {
@@ -110,7 +146,7 @@ final class EntryService {
 		if ( empty( $athlete['date_of_birth'] ) ) {
 			$this->entries->set_birth( $id, $dob );
 		}
-		$row = array( 'edition_id' => $edition_id, 'event_id' => (int) $event['id'], 'participant_id' => $id, 'house_id' => $house_id, 'created_by' => get_current_user_id(), 'created_at' => Time::now_utc() );
+		$row = array( 'edition_id' => $edition_id, 'event_id' => (int) $event['id'], 'participant_id' => $id, 'house_id' => $house_id, 'status' => 'draft', 'created_by' => get_current_user_id(), 'created_at' => Time::now_utc() );
 		if ( ! $this->entries->insert( $row ) ) {
 			return 'This athlete is already entered in that event.';
 		}
