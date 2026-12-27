@@ -83,7 +83,7 @@ echo "== Install & capabilities ==\n";
 foreach ( array( 'editions', 'houses', 'audit_log', 'event_types', 'age_groups', 'divisions', 'venues', 'events', 'rounds', 'schedule_entries', 'participants', 'teams', 'team_members', 'scoring_rulesets', 'scoring_points', 'result_sets', 'results', 'announcements' ) as $s ) {
 	t( "table ssm_$s exists", $wpdb->get_var( "SHOW TABLES LIKE '{$p}ssm_$s'" ) === "{$p}ssm_$s" );
 }
-t( 'db version recorded', Migrator::target_version() === (int) get_option( 'ssm_db_version' ) && 9 === Migrator::target_version() );
+t( 'db version recorded', Migrator::target_version() === (int) get_option( 'ssm_db_version' ) && 11 === Migrator::target_version() );
 foreach ( array_keys( Capabilities::roles() ) as $slug ) { t( "role $slug exists", null !== get_role( $slug ) ); }
 $admin_role = get_role( 'administrator' );
 $all_admin  = true;
