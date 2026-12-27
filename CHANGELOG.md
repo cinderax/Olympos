@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to the Olympos website and plugin project are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the plugin adheres to semantic versioning.
+
+## [Unreleased]
+
+### Added
+
+- Custom hybrid WordPress theme scaffold at `app/theme/olympos-theme/` (classic PHP templates + `theme.json` design tokens, self-hosted fonts, accessible mobile nav, and defensive `[ssm_*]` shortcode integration).
+- Top-level documentation structure under `docs/architecture/`, `docs/database/`, `docs/workflows/`, and `docs/decisions/` (including master build plan `roadmap.md`, `meet-operations.md`, `system-design.md`, and ADRs `0001-separate-theme-and-plugin.md` and `0002-two-site-architecture.md` with confirmed subdomain `olympos.cwwkcc.lk`, approved English full names, manual DoB retention, configurable multi-category champions, and standard points-based team champion).
+- Repository-level `AGENTS.md`, `tests/README.md`, and expanded `.gitignore`.
+
+### Changed
+
+- Reorganized repository to industry-standard layout: moved `plugin/olympos/` to `app/plugin/olympos/` (preserving Git history) and repointed LocalWP symlinks.
+- Updated `Author` header in `app/plugin/olympos/olympos.php` to `Cinderax`.
+
+## [1.5.0] - 2026-12-27
+
+### Added
+
+- Entry approval workflow (`Migration0009`), house teacher approvals, and captain draft submissions in the entry form.
+- Entry approval workflow tests and success notice when saving entry rules.
