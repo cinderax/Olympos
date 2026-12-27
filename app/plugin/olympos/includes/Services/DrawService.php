@@ -70,6 +70,55 @@ final class DrawService {
 		return $this->fill( $event, $target, $through, $lanes );
 	}
 
+	/** Changes heat and lane by hand. $moves: start list id => round_id, heat, lane. */
+	public function edit( int $event_id, array $moves ): string {
+		$event = $this->ready( $event_id );
+		if ( is_string( $event ) ) {
+			return $event;
+		}
+		$lists = new StartListRepository();
+		$where = array();
+		$kinds = array();
+		$all   = array();
+		foreach ( ( new RoundRepository() )->for_event( $event_id ) as $round ) {
+			$kinds[ (int) $round['id'] ] = $round['kind'];
+			foreach ( $lists->for_round( (int) $round['id'] ) as $row ) {
+				$all[ (int) $row['id'] ] = array( 'round' => (int) $row['round_id'], 'heat' => (int) $row['heat'], 'lane' => (int) $row['lane'] );
+			}
+		}
+		$changed = array();
+		foreach ( $moves as $id => $m ) {
+			$new = array( 'round' => (int) ( $m['round_id'] ?? 0 ), 'heat' => (int) ( $m['heat'] ?? 0 ), 'lane' => (int) ( $m['lane'] ?? 0 ) );
+			if ( ! isset( $all[ $id ] ) || $new === $all[ $id ] ) {
+				continue;
+			}
+			// Moves stay inside one stage: a heat cannot be moved into the final.
+			if ( $new['heat'] < 1 || $new['lane'] < 1 || ( $kinds[ $new['round'] ] ?? '' ) !== $kinds[ $all[ $id ]['round'] ] ) {
+				return 'Heat and lane start at 1, and athletes stay in the same stage.';
+			}
+			foreach ( array( $new['round'], $all[ $id ]['round'] ) as $round_id ) {
+				if ( ( new ResultSetRepository() )->count_for_round( $round_id ) > 0 ) {
+					return 'Results have been started, so this draw cannot change.';
+				}
+			}
+			$changed[ $id ] = $new;
+		}
+		foreach ( array_replace( $all, $changed ) as $p ) {
+			$key = implode( ':', $p );
+			if ( isset( $where[ $key ] ) ) {
+				return 'Two competitors have the same heat and lane.';
+			}
+			$where[ $key ] = true;
+		}
+		if ( $changed ) {
+			if ( ! $lists->move( $changed ) ) {
+				return 'The changes could not be saved.';
+			}
+			( new AuditLogger( new AuditRepository() ) )->record( 'startlist.edited', 'event', $event_id, (int) $event['edition_id'] );
+		}
+		return '';
+	}
+
 	/** @return array|string the event, or why it cannot be drawn */
 	private function ready( int $event_id ) {
 		if ( ! current_user_can( Capabilities::MANAGE_EVENTS ) ) {
