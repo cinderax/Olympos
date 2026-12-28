@@ -74,7 +74,7 @@ final class JudgeScreen {
 		$flash = get_transient( 'ssm_judge_msg_' . $user->ID );
 		delete_transient( 'ssm_judge_msg_' . $user->ID );
 		list( $msg, $good, $at, $typed ) = is_array( $flash ) ? $flash : array( '', true, 0, array() );
-		wp_enqueue_script( 'ssm-judge', plugins_url( 'assets/judge.js', dirname( __DIR__ ) ), array(), '1', true );
+		wp_enqueue_script( 'ssm-judge', plugins_url( 'assets/judge.js', dirname( __DIR__ ) ), array(), SSM_VERSION, true );
 		$out = '<section class="ssm-card" id="ssm-judge"' . '><h2 class="ssm-heading">Your events</h2><p id="ssm-offline" class="ssm-note" role="alert" hidden>No signal. Keep this page open; what you type is kept on this phone. Send it when the signal returns.</p>';
 		if ( $msg ) {
 			$out .= '<p class="ssm-note" role="' . ( $good ? 'status' : 'alert' ) . '">' . esc_html( $msg ) . '</p>';
