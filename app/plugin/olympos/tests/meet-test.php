@@ -1,6 +1,7 @@
 <?php
 // A small meet end to end. Throwaway site only, after tests/seed.php: wp eval-file tests/meet-test.php --user=<admin>
 // Needs a current edition, two houses, an age group, a division and one individual event.
+defined( 'WP_CLI' ) || exit; // Never runs from a web address.
 use SchoolSportsMeet\Database\Tables;
 use SchoolSportsMeet\Repository\{EditionRepository, EventRepository, HouseRepository, ResultRepository, ResultSetRepository, StartListRepository, TeamRepository, EntryRepository};
 use SchoolSportsMeet\Services\{DrawService, EntryService, JudgeService, RelayService, RulesetService};

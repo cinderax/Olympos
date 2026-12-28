@@ -1,5 +1,6 @@
 <?php
 // Run with: wp eval-file tests/entry-test.php  (after seeding a throwaway site)
+defined( 'WP_CLI' ) || exit; // Never runs from a web address.
 use SchoolSportsMeet\Services\EntryService;
 use SchoolSportsMeet\Repository\{EditionRepository, EventRepository, HouseRepository, LookupRepository};
 $ok = $bad = 0;

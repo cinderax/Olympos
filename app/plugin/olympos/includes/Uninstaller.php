@@ -22,6 +22,10 @@ final class Uninstaller {
 		delete_option( 'ssm_db_version' );
 		delete_option( 'ssm_caps_version' );
 		delete_option( Settings::OPTION );
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ssm_dv_%' OR option_name LIKE '_transient_ssm_pub_%' OR option_name LIKE '_transient_timeout_ssm_pub_%'" ); // phpcs:ignore WordPress.DB
+		// Everything else the plugin stored under its own prefix: rules, caches and staged imports.
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'ssm\\_%' OR option_name LIKE '\\_transient\\_ssm\\_%' OR option_name LIKE '\\_transient\\_timeout\\_ssm\\_%'" ); // phpcs:ignore WordPress.DB
+		foreach ( array( 'ssm_house', 'ssm_disabled', 'ssm_events' ) as $key ) {
+			delete_metadata( 'user', 0, $key, '', true );
+		}
 	}
 }

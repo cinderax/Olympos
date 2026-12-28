@@ -1,5 +1,6 @@
 <?php
 // Minimal data for entry-test.php and meet-test.php. Throwaway site only: wp eval-file tests/seed.php
+defined( 'WP_CLI' ) || exit; // Never runs from a web address.
 global $wpdb; use SchoolSportsMeet\Database\Tables as T;
 $now = gmdate('Y-m-d H:i:s');
 $add = function($table,$row) use ($wpdb,$now) { if (!$wpdb->insert($table,$row+array('created_at'=>$now,'updated_at'=>$now))) die($wpdb->last_error); return $wpdb->insert_id; };

@@ -25,6 +25,8 @@ final class Staff {
 		add_action( 'admin_post_nopriv_ssm_login', array( $this, 'login' ) );
 		add_action( 'admin_post_ssm_login', array( $this, 'login' ) );
 		add_filter( 'authenticate', array( $this, 'guard' ), 99, 2 );
+		// Application passwords skip the login screen, the lockout and account disabling.
+		add_filter( 'wp_is_application_passwords_available_for_user', fn( $available, $user ) => $user instanceof \WP_User && self::is_staff( $user ) ? false : $available, 10, 2 );
 		add_action( 'wp_login_failed', array( $this, 'count_failure' ) );
 		add_action( 'admin_init', array( $this, 'keep_out_of_admin' ) );
 		add_filter( 'show_admin_bar', fn( $show ) => $this->is_front_only() ? false : $show );
@@ -62,17 +64,25 @@ final class Staff {
 		if ( $user instanceof \WP_User && get_user_meta( $user->ID, 'ssm_disabled', true ) ) {
 			return new \WP_Error( 'ssm_disabled', 'This account cannot be used.' );
 		}
-		if ( $login && (int) get_transient( self::fail_key( $login ) ) >= self::MAX_FAILS ) {
+		$account = self::account( (string) $login );
+		if ( $login && (int) get_transient( self::fail_key( $account ? $account->user_login : (string) $login ) ) >= self::MAX_FAILS ) {
 			return new \WP_Error( 'ssm_locked', 'Too many attempts. Wait 15 minutes or ask an admin for a new password.' );
 		}
 		return $user;
 	}
 
+	/** WordPress accepts a username or an email address, so both must count against one account. */
+	private static function account( string $login ): ?\WP_User {
+		$login = trim( $login );
+		$user  = get_user_by( 'login', $login ) ?: ( is_email( $login ) ? get_user_by( 'email', $login ) : false );
+		return $user ?: null;
+	}
+
 	/** Only staff accounts are locked, so nobody can lock an administrator out. */
 	public function count_failure( $login ): void {
-		$user = get_user_by( 'login', (string) $login );
+		$user = self::account( (string) $login );
 		if ( $user && self::is_staff( $user ) ) {
-			$key = self::fail_key( (string) $login );
+			$key = self::fail_key( $user->user_login );
 			set_transient( $key, (int) get_transient( $key ) + 1, 15 * MINUTE_IN_SECONDS );
 		}
 	}

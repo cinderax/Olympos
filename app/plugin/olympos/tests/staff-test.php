@@ -1,5 +1,6 @@
 <?php
 // Run with: wp eval-file tests/staff-test.php  (throwaway site only)
+defined( 'WP_CLI' ) || exit; // Never runs from a web address.
 use SchoolSportsMeet\Staff;
 $ok = $bad = 0;
 $t  = function ( $name, $pass ) use ( &$ok, &$bad ) { $pass ? $ok++ : $bad++; if ( ! $pass ) echo "FAIL $name\n"; };
