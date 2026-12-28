@@ -8,7 +8,7 @@ Conventions:
 - **No foreign-key constraints** (WordPress' `dbDelta` does not manage them reliably); integrity is enforced by services and by unique keys.
 - **`row_version`** on every editable table: updates use `WHERE id = ? AND row_version = ?` so two people cannot silently overwrite each other (important on event day).
 - **Measurements are integers**: times in milliseconds, distances and heights in millimetres. Never floats.
-- **No sensitive student data**: no date of birth, address or contact details anywhere in this schema.
+- **Minimum student data**: no address or contact details. Date of birth is the one exception (see the entries migration below).
 - **Nothing is deleted once it matters**: after an edition leaves Setup, rows are deactivated or superseded, not removed.
 
 ## Implemented: migration 0001 (foundation)
@@ -121,7 +121,7 @@ The same round cannot have two entries starting at the same moment.
 
 ## Implemented: migration 0003 (athletes and relay teams)
 
-**Privacy by design.** An athlete is a child. The schema stores the minimum and nothing more: no date of birth, address, phone, email, photo, parent details or national ID. Athletes belong to one edition and are **never copied** to the next one.
+**Privacy by design.** An athlete is a child. The schema stores the minimum and nothing more (date of birth only for age groups): no address, phone, email, photo, parent details or national ID. Athletes belong to one edition and are **never copied** to the next one.
 
 ### `ssm_participants`
 

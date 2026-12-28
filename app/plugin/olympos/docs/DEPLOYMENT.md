@@ -42,3 +42,21 @@ Create or edit your public Sports Meet pages (e.g., `/sports-meet/`, `/sports-me
 - `[ssm_announcements]`
 
 Test all pages on mobile and desktop while logged out, then run a complete practice result submission → approval → live public scoreboard refresh before event day.
+
+## Security notes (review of 1.6.0)
+
+Before going live:
+
+- Use HTTPS, and give every WordPress administrator a strong, unique password and two-factor login.
+- Upload the plugin **without** the `tests/` folder.
+- Create real staff accounts on the live site. Do not copy practice accounts or data.
+- Treat database backups as private: they hold students' names and dates of birth.
+- After the meet, disable staff accounts under **Accounts**.
+
+Known limits, accepted for now:
+
+- Anyone who knows a staff username can lock that account for 15 minutes by guessing wrong five times. An administrator can set a new password to unlock it.
+- House captains and teachers see the full names of their own house's athletes.
+- A captain who types another house's admission number is told it cannot be used, which shows that the number exists.
+- Hiding standings does not hide event results, which show points.
+- Deleting all data removes the plugin's records. Staff WordPress accounts stay, without a role.

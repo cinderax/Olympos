@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Security
+
+- The staff login lockout now also applies when signing in with an email address.
+- Staff accounts can no longer use application passwords.
+- "Delete all data on uninstall" now removes meet settings and staff account details too.
+- Requires WordPress 6.2 (already needed by the database queries). Plugin 1.6.0, theme 0.3.1.
+
 ### Fixed
 
 - Page titles were invisible on the dark theme.
