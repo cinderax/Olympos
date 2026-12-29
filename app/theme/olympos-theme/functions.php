@@ -10,9 +10,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'OLYMPOS_THEME_VERSION', '0.4.0' );
+define( 'OLYMPOS_THEME_VERSION', '0.7.1' );
 
 require_once get_template_directory() . '/inc/template-tags.php';
+require_once get_template_directory() . '/inc/warriors.php';
 
 /**
  * Configure theme supports and navigation menus.

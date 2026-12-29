@@ -11,15 +11,10 @@ get_header();
 
 while ( have_posts() ) :
 	the_post();
+	$banner         = olympos_theme_banner_args( get_the_title() );
+	$banner['text'] = esc_html( 'Published ' . get_the_date() );
+	get_template_part( 'template-parts/page-banner', null, $banner );
 	?>
-	<div class="ol-page-header">
-		<div class="ol-container ol-container--narrow">
-			<h1 class="ol-page-title"><?php the_title(); ?></h1>
-			<p class="ol-page-meta">
-				Published <?php echo esc_html( get_the_date() ); ?>
-			</p>
-		</div>
-	</div>
 
 	<section class="ol-section">
 		<div class="ol-container ol-container--narrow">

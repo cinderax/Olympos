@@ -9,18 +9,24 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 ?>
-<div class="ol-page-header">
-	<div class="ol-container ol-container--narrow">
-		<h1 class="ol-page-title">Page not found</h1>
-	</div>
-</div>
+<?php
+get_template_part(
+	'template-parts/page-banner',
+	null,
+	array(
+		'title'   => 'Page not found',
+		'kicker'  => 'Error 404',
+		'warrior' => 'gotaimbara',
+	)
+);
+?>
 
 <section class="ol-section">
 	<div class="ol-container ol-container--narrow">
 		<div class="ol-card ol-prose">
 			<p>The page you are looking for does not exist or may have moved.</p>
 			<p>
-				<a class="ol-btn ol-btn--primary" href="<?php echo esc_url( home_url( '/' ) ); ?>">Return to Home</a>
+				<a class="ol-btn" href="<?php echo esc_url( home_url( '/' ) ); ?>">Return to Home</a>
 			</p>
 		</div>
 	</div>

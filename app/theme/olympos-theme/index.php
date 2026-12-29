@@ -9,11 +9,17 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 ?>
-<div class="ol-page-header">
-	<div class="ol-container">
-		<h1 class="ol-page-title"><?php is_home() && ! is_front_page() ? single_post_title() : bloginfo( 'name' ); ?></h1>
-	</div>
-</div>
+<?php
+get_template_part(
+	'template-parts/page-banner',
+	null,
+	array(
+		'title'   => is_home() && ! is_front_page() ? single_post_title( '', false ) : get_bloginfo( 'name' ),
+		'kicker'  => 'OLYMPOS',
+		'warrior' => 'mahasona',
+	)
+);
+?>
 
 <section class="ol-section">
 	<div class="ol-container">

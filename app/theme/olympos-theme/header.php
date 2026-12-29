@@ -23,15 +23,8 @@ defined( 'ABSPATH' ) || exit;
 			<?php if ( has_custom_logo() ) : ?>
 				<?php the_custom_logo(); ?>
 			<?php endif; ?>
-			<span class="ol-brand-text">
-				<span class="ol-brand-title">OLYMPOS</span>
-				<span class="ol-brand-tagline">C.W.W. Kannangara Central College</span>
-			</span>
+			<span class="ol-brand-title">OLYMPOS</span>
 		</a>
-
-		<button class="ol-nav-toggle" type="button" aria-expanded="false" aria-controls="ol-primary-nav">
-			Menu
-		</button>
 
 		<nav id="ol-primary-nav" class="ol-nav" aria-label="Primary navigation">
 			<?php
@@ -45,8 +38,15 @@ defined( 'ABSPATH' ) || exit;
 				)
 			);
 			?>
+			<a class="ol-nav-warriors" href="<?php echo esc_url( olympos_theme_section_url( 'warriors', 'warriors' ) ); ?>"<?php echo is_page( 'warriors' ) ? ' aria-current="page"' : ''; ?>>Ten Warriors</a>
 		</nav>
 
+		<div class="ol-header-actions">
+			<a class="ol-btn ol-btn--small ol-header-cta" href="<?php echo esc_url( olympos_theme_section_url( 'warriors', 'warriors' ) ); ?>"<?php echo is_page( 'warriors' ) ? ' aria-current="page"' : ''; ?>>Ten Warriors</a>
+			<button class="ol-nav-toggle" type="button" aria-expanded="false" aria-controls="ol-primary-nav">
+				Menu
+			</button>
+		</div>
 	</div>
 </header>
 

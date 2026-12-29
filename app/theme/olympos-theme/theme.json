@@ -10,15 +10,51 @@
     "color": {
       "defaultPalette": false,
       "palette": [
-        { "slug": "forest", "color": "#c9ff32", "name": "Electric Lime" },
-        { "slug": "forest-deep", "color": "#080b0a", "name": "Carbon Black" },
-        { "slug": "gold", "color": "#c9ff32", "name": "Lime Accent" },
-        { "slug": "gold-light", "color": "#d9ff72", "name": "Light Lime" },
-        { "slug": "cream", "color": "#111614", "name": "Charcoal" },
-        { "slug": "cream-alt", "color": "#171d1a", "name": "Raised Charcoal" },
-        { "slug": "paper", "color": "#0d1210", "name": "Deep Charcoal" },
-        { "slug": "ink", "color": "#f1f4f1", "name": "Off White" },
-        { "slug": "muted", "color": "#a0aaa4", "name": "Muted Gray" }
+        {
+          "slug": "forest",
+          "color": "#19f57a",
+          "name": "Shiny Green (text only)"
+        },
+        {
+          "slug": "forest-deep",
+          "color": "#0a0c0b",
+          "name": "Black"
+        },
+        {
+          "slug": "gold",
+          "color": "#f4f7f5",
+          "name": "Bone White"
+        },
+        {
+          "slug": "gold-light",
+          "color": "#d4ffe6",
+          "name": "Green Shine"
+        },
+        {
+          "slug": "cream",
+          "color": "#111412",
+          "name": "Coal"
+        },
+        {
+          "slug": "cream-alt",
+          "color": "#171b18",
+          "name": "Raised Coal"
+        },
+        {
+          "slug": "paper",
+          "color": "#f4f7f5",
+          "name": "Paper White"
+        },
+        {
+          "slug": "ink",
+          "color": "#f4f7f5",
+          "name": "White"
+        },
+        {
+          "slug": "muted",
+          "color": "#9fa8a2",
+          "name": "Stone Grey"
+        }
       ]
     },
     "typography": {
@@ -26,20 +62,36 @@
       "fontFamilies": [
         {
           "slug": "serif",
-          "name": "Alegreya Serif",
-          "fontFamily": "Alegreya, \"Noto Sans Sinhala\", \"Noto Sans Tamil\", Georgia, serif"
+          "name": "Display (Unbounded)",
+          "fontFamily": "Unbounded, \"Noto Sans Sinhala\", \"Noto Sans Tamil\", sans-serif"
         },
         {
           "slug": "sans",
-          "name": "Alegreya Sans",
-          "fontFamily": "\"Alegreya Sans\", \"Noto Sans Sinhala\", \"Noto Sans Tamil\", system-ui, sans-serif"
+          "name": "Body (Plus Jakarta Sans)",
+          "fontFamily": "\"Plus Jakarta Sans\", \"Noto Sans Sinhala\", \"Noto Sans Tamil\", system-ui, sans-serif"
         }
       ],
       "fontSizes": [
-        { "slug": "small", "size": "0.9375rem", "name": "Small" },
-        { "slug": "medium", "size": "1.0625rem", "name": "Medium" },
-        { "slug": "large", "size": "1.375rem", "name": "Large" },
-        { "slug": "x-large", "size": "2rem", "name": "Extra Large" },
+        {
+          "slug": "small",
+          "size": "0.9375rem",
+          "name": "Small"
+        },
+        {
+          "slug": "medium",
+          "size": "1.0625rem",
+          "name": "Medium"
+        },
+        {
+          "slug": "large",
+          "size": "1.375rem",
+          "name": "Large"
+        },
+        {
+          "slug": "x-large",
+          "size": "2rem",
+          "name": "Extra Large"
+        },
         {
           "slug": "xx-large",
           "size": "clamp(2.25rem, 5vw, 3.5rem)",
@@ -64,11 +116,12 @@
     "elements": {
       "heading": {
         "typography": {
-          "fontFamily": "var(--wp--preset--font-family--sans)",
-          "lineHeight": "1.2"
+          "fontFamily": "var(--wp--preset--font-family--serif)",
+          "lineHeight": "1.2",
+          "fontWeight": "700"
         },
         "color": {
-          "text": "var(--wp--preset--color--forest-deep)"
+          "text": "var(--wp--preset--color--ink)"
         }
       },
       "link": {

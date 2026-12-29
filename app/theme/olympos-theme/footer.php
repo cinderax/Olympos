@@ -10,15 +10,17 @@ defined( 'ABSPATH' ) || exit;
 </main>
 
 <footer class="ol-footer">
+	<div class="ol-flank ol-flank--footer"><?php echo olympos_theme_warrior_art( 'gotaimbara', 'footer', 1.38 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by helper. ?></div>
 	<div class="ol-container">
 		<div class="ol-footer-inner">
 			<div>
 				<p class="ol-footer-title">OLYMPOS</p>
-				<p>C.W.W. Kannangara Central College · Mathugama</p>
+				<p class="ol-footer-school">C.W.W. Kannangara Central College, Mathugama</p>
+				<p class="ol-footer-credit">Warrior artwork © <b><?php echo esc_html( OLYMPOS_THEME_ARTIST ); ?></b>. Historical basis: Mahavamsa, chapter 23.</p>
 			</div>
 
-			<?php if ( has_nav_menu( 'footer' ) ) : ?>
-				<nav aria-label="Footer navigation">
+			<nav aria-label="Footer navigation">
+				<?php if ( has_nav_menu( 'footer' ) ) : ?>
 					<?php
 					wp_nav_menu(
 						array(
@@ -29,15 +31,26 @@ defined( 'ABSPATH' ) || exit;
 						)
 					);
 					?>
-				</nav>
-			<?php endif; ?>
+				<?php else : ?>
+					<ul class="ol-footer-nav">
+						<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a></li>
+						<li><a href="<?php echo esc_url( olympos_theme_section_url( 'standings', 'standings' ) ); ?>">Standings</a></li>
+						<li><a href="<?php echo esc_url( olympos_theme_section_url( 'timetable', 'timetable' ) ); ?>">Timetable</a></li>
+						<li><a href="<?php echo esc_url( olympos_theme_section_url( 'results', 'results' ) ); ?>">Results</a></li>
+						<li><a href="<?php echo esc_url( olympos_theme_section_url( 'announcements', 'announcements' ) ); ?>">News</a></li>
+						<li><a href="<?php echo esc_url( olympos_theme_section_url( 'warriors', 'warriors' ) ); ?>">Ten Warriors</a></li>
+					</ul>
+				<?php endif; ?>
+			</nav>
 		</div>
 
-		<div class="ol-footer-bottom">
-			&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> OLYMPOS · C.W.W. Kannangara Central College.
-		</div>
+		<p class="ol-footer-bottom">
+			&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> OLYMPOS, C.W.W. Kannangara Central College.
+		</p>
 	</div>
 </footer>
+
+<?php get_template_part( 'template-parts/warrior-dialog' ); ?>
 
 <?php wp_footer(); ?>
 </body>

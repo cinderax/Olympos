@@ -32,113 +32,44 @@ if ( is_page() && have_posts() ) {
 	}
 }
 
-$hero_image_id    = get_post_thumbnail_id();
-$description       = get_bloginfo( 'description', 'display' );
 $standings_url     = olympos_theme_section_url( 'standings', 'standings' );
 $timetable_url     = olympos_theme_section_url( 'timetable', 'timetable' );
 $results_url       = olympos_theme_section_url( 'results', 'results' );
 $announcements_url = olympos_theme_section_url( 'announcements', 'announcements' );
+$warriors_url      = olympos_theme_section_url( 'warriors', 'warriors' );
+
+get_template_part( 'template-parts/hero' );
+
+// Everything echoed with a phpcs:ignore below is escaped by the helper that builds it.
 ?>
 
-<section class="ol-hero" aria-labelledby="ol-home-title">
-	<div class="ol-hero-media">
-		<?php if ( $hero_image_id ) : ?>
-			<?php
-			echo wp_get_attachment_image(
-				$hero_image_id,
-				'full',
-				false,
-				array(
-					'class'         => 'ol-hero-image',
-					'fetchpriority' => 'high',
-				)
-			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by wp_get_attachment_image().
-			?>
-		<?php else : ?>
-			<div class="ol-hero-placeholder" aria-hidden="true">
-				<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" focusable="false">
-					<defs>
-						<linearGradient id="ol-hero-fallback" x1="0" y1="0" x2="1" y2="1">
-							<stop offset="0" stop-color="#24302b" />
-							<stop offset=".52" stop-color="#111815" />
-							<stop offset="1" stop-color="#050706" />
-						</linearGradient>
-						<radialGradient id="ol-hero-glow">
-							<stop offset="0" stop-color="#c9ff32" stop-opacity=".5" />
-							<stop offset="1" stop-color="#c9ff32" stop-opacity="0" />
-						</radialGradient>
-					</defs>
-					<rect width="1600" height="900" fill="url(#ol-hero-fallback)" />
-					<ellipse cx="1120" cy="360" rx="570" ry="480" fill="url(#ol-hero-glow)" />
-					<g fill="none" stroke="#d9ff72" stroke-opacity=".55">
-						<path stroke-width="3" d="M820 900c72-310 184-548 340-716M1010 900c72-310 184-548 340-716M1200 900c72-310 184-548 340-716M1390 900c72-310 184-548 340-716" />
-						<path stroke-width="2" stroke-opacity=".25" d="M655 900c72-310 184-548 340-716" />
-					</g>
-					<path fill="#c9ff32" fill-opacity=".18" d="M0 900h1600v-90c-280-80-470-115-680-87C608 756 337 887 0 760z" />
-				</svg>
-			</div>
-		<?php endif; ?>
-	</div>
-	<?php if ( ! $hero_image_id ) : ?>
-		<span class="ol-hero-placeholder-label">School photo placeholder</span>
-	<?php endif; ?>
-	<div class="ol-hero-scrim" aria-hidden="true"></div>
-	<div class="ol-container ol-hero-content">
-		<p class="ol-hero-eyebrow">C.W.W. Kannangara Central College · Mathugama</p>
-		<h1 id="ol-home-title" class="ol-hero-title">OLYMPOS</h1>
-		<p class="ol-hero-subtitle">Inter-House Sports Meet</p>
-		<p class="ol-hero-lead">
-			<?php
-			echo esc_html(
-				$description
-					? $description
-					: 'Follow the meet: official announcements, house standings, the event timetable, and approved results.'
-			);
-			?>
-		</p>
-		<div class="ol-hero-actions">
-			<a class="ol-btn ol-btn--primary" href="<?php echo esc_url( $standings_url ); ?>">Explore the meet <span aria-hidden="true">↗</span></a>
-			<a class="ol-btn ol-btn--outline" href="<?php echo esc_url( $timetable_url ); ?>">Event timetable</a>
-		</div>
-	</div>
-</section>
-
 <section class="ol-countdown-band" aria-label="Sports Meet countdown">
-	<div class="ol-container ol-shortcode-shell ol-countdown-shell">
-		<?php
-		echo olympos_theme_render_shortcode(
-			'ssm_countdown',
-			array(),
-			'The countdown will appear here when the Olympos plugin is active.'
-		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by shortcode / helper.
-		?>
+	<div class="ol-flank ol-flank--left"><?php echo olympos_theme_warrior_art( 'suranimala', 'side-left', 1.62 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+	<div class="ol-flank ol-flank--right"><?php echo olympos_theme_warrior_art( 'bharana', 'side-right', 1.62 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+	<div class="ol-countdown-shell">
+		<?php echo olympos_theme_render_shortcode( 'ssm_countdown', array(), 'The countdown will appear here when the Olympos plugin is active.' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 	</div>
 </section>
 
-<nav class="ol-quick-links" aria-label="Explore meet information">
-	<div class="ol-container ol-quick-links-grid">
-		<a class="ol-quick-link" href="<?php echo esc_url( $standings_url ); ?>">
-			<span class="ol-quick-link-label">House race</span>
-			<strong>Standings</strong>
-			<span class="ol-quick-link-arrow" aria-hidden="true">↗</span>
+<nav class="ol-container ol-tiles" aria-label="Explore meet information">
+	<?php
+	$tiles = array(
+		array( 'Standings', 'Which house is in front', $standings_url, 'nandimitra' ),
+		array( 'Timetable', 'What happens next, and where', $timetable_url, 'bharana' ),
+		array( 'Results', 'Approved places and marks', $results_url, 'phussadeva' ),
+		array( 'News', 'Updates from the meet desk', $announcements_url, 'theraputtabhaya' ),
+	);
+	foreach ( $tiles as list( $title, $text, $url, $warrior ) ) :
+		?>
+		<a class="ol-tile" href="<?php echo esc_url( $url ); ?>">
+			<?php echo olympos_theme_warrior_art( $warrior, 'tile' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			<strong><?php echo esc_html( $title ); ?></strong>
+			<span><?php echo esc_html( $text ); ?></span>
 		</a>
-		<a class="ol-quick-link" href="<?php echo esc_url( $timetable_url ); ?>">
-			<span class="ol-quick-link-label">What’s next</span>
-			<strong>Timetable</strong>
-			<span class="ol-quick-link-arrow" aria-hidden="true">↗</span>
-		</a>
-		<a class="ol-quick-link" href="<?php echo esc_url( $results_url ); ?>">
-			<span class="ol-quick-link-label">Official marks</span>
-			<strong>Results</strong>
-			<span class="ol-quick-link-arrow" aria-hidden="true">↗</span>
-		</a>
-		<a class="ol-quick-link" href="<?php echo esc_url( $announcements_url ); ?>">
-			<span class="ol-quick-link-label">From the meet desk</span>
-			<strong>Announcements</strong>
-			<span class="ol-quick-link-arrow" aria-hidden="true">↗</span>
-		</a>
-	</div>
+	<?php endforeach; ?>
 </nav>
+
+<?php get_template_part( 'template-parts/warriors' ); ?>
 
 <?php if ( '' !== $front_content ) : ?>
 	<section class="ol-section">
@@ -149,147 +80,132 @@ $announcements_url = olympos_theme_section_url( 'announcements', 'announcements'
 <?php endif; ?>
 
 <?php if ( ! $has_custom_shortcodes ) : ?>
+	<section id="announcements" class="ol-section ol-band ol-band--tint" aria-label="Official announcements">
+		<div class="ol-flank ol-flank--right ol-flank--wide"><?php echo olympos_theme_warrior_art( 'theraputtabhaya', 'side-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+		<div class="ol-shell">
+			<div class="ol-shortcode-shell ol-panel">
+				<?php echo olympos_theme_render_shortcode( 'ssm_announcements', array( 'limit' => 2 ), 'Official announcements will appear here once the Olympos plugin is active.' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<a class="ol-btn ol-btn--small" href="<?php echo esc_url( $announcements_url ); ?>">All announcements</a>
+			</div>
+		</div>
+	</section>
+
+	<section id="standings" class="ol-section ol-band" aria-label="House standings">
+		<div class="ol-flank ol-flank--left"><?php echo olympos_theme_warrior_art( 'nandimitra', 'side-left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+		<div class="ol-shell">
+			<div class="ol-shortcode-shell ol-panel">
+				<?php echo olympos_theme_render_shortcode( 'ssm_standings', array( 'show_medals' => 1 ), 'House standings will appear here once the Olympos plugin is active.' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<a class="ol-btn ol-btn--small" href="<?php echo esc_url( $standings_url ); ?>">Full standings</a>
+			</div>
+		</div>
+	</section>
+
+	<section id="timetable" class="ol-section ol-band ol-band--tint" aria-label="Event timetable">
+		<div class="ol-flank ol-flank--right ol-flank--wide"><?php echo olympos_theme_warrior_art( 'khanjadeva', 'side-right' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+		<div class="ol-shell">
+			<ul class="ol-pairs">
+				<?php
+				$warriors = olympos_theme_warriors();
+				$pairs    = array(
+					'bharana'    => 'Sprints',
+					'suranimala' => 'Distance running',
+					'phussadeva' => 'Throws',
+					'nandimitra' => 'Shot put',
+				);
+				foreach ( $pairs as $id => $label ) :
+					?>
+					<li>
+						<a class="ol-tile ol-tile--pair" href="<?php echo esc_url( olympos_theme_warrior_url( $id ) ); ?>" data-warrior="<?php echo esc_attr( $id ); ?>">
+							<?php echo olympos_theme_warrior_art( $id, 'tile' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<span><?php echo esc_html( $label ); ?></span>
+							<strong><?php echo esc_html( (string) $warriors[ $id ]['name'] ); ?></strong>
+						</a>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+			<div class="ol-shortcode-shell ol-panel">
+				<?php echo olympos_theme_render_shortcode( 'ssm_timetable', array(), 'The event timetable will appear here once the Olympos plugin is active.' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<a class="ol-btn ol-btn--small" href="<?php echo esc_url( $timetable_url ); ?>">Search the full timetable</a>
+			</div>
+		</div>
+	</section>
+
+	<section id="results" class="ol-section ol-band" aria-label="Latest approved results">
+		<div class="ol-flank ol-flank--left"><?php echo olympos_theme_warrior_art( 'phussadeva', 'side-left' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
+		<div class="ol-shell">
+			<div class="ol-shortcode-shell ol-panel">
+				<?php echo olympos_theme_render_shortcode( 'ssm_results', array( 'limit' => 1 ), 'Approved results will appear here once the Olympos plugin is active.' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<a class="ol-btn ol-btn--small" href="<?php echo esc_url( $results_url ); ?>">All approved results</a>
+			</div>
+		</div>
+	</section>
+
 	<?php if ( ! $has_photo_gallery ) : ?>
-		<section class="ol-section ol-section--gallery" aria-labelledby="ol-gallery-title">
+		<section class="ol-section ol-moments" aria-labelledby="ol-moments-title">
 			<div class="ol-container">
-				<div class="ol-section-heading">
-					<p class="ol-section-kicker">From the grounds</p>
-					<h2 id="ol-gallery-title" class="ol-section-title">Moments from the meet.</h2>
-					<p class="ol-section-intro">Photo placeholders for now. Add a school photo gallery to the front page to replace them.</p>
-				</div>
-				<div class="ol-photo-grid">
-					<article class="ol-photo-card ol-photo-card--track">
-						<div class="ol-photo-art" aria-hidden="true">
-							<svg viewBox="0 0 600 760" focusable="false">
-								<path d="M-40 760C45 430 183 185 380-20M60 790C145 460 283 215 480 10M160 820C245 490 383 245 580 40" />
-								<circle cx="410" cy="224" r="44" />
-								<path d="m394 275-55 113 95 60 69-86m-164 39-94 112m170-66 52 120m-123-255 97-46 61 49" />
-							</svg>
-						</div>
-						<div class="ol-photo-caption"><span>Photo placeholder</span><h3>Track &amp; field</h3></div>
-					</article>
-					<article class="ol-photo-card ol-photo-card--relay">
-						<div class="ol-photo-art" aria-hidden="true">
-							<svg viewBox="0 0 600 760" focusable="false">
-								<path d="M-30 760C50 450 190 190 405-20M70 790C150 480 290 220 505 10M170 820C250 510 390 250 605 40" />
-								<path d="M110 500h285" />
-								<circle cx="222" cy="375" r="39" />
-								<path d="m210 420-58 117 80 54 81-104m-161 47-87 99m169-85 28 132m-92-263 105-36 64 64" />
-							</svg>
-						</div>
-						<div class="ol-photo-caption"><span>Photo placeholder</span><h3>House relays</h3></div>
-					</article>
-					<article class="ol-photo-card ol-photo-card--field">
-						<div class="ol-photo-art" aria-hidden="true">
-							<svg viewBox="0 0 600 760" focusable="false">
-								<path d="M-30 760C50 450 190 190 405-20M70 790C150 480 290 220 505 10M170 820C250 510 390 250 605 40" />
-								<circle cx="344" cy="210" r="42" />
-								<path d="m328 258-75 109 55 87 106-47m-161-40-104 81m205-64 87 99m-154-225 109 1 53 80" />
-							</svg>
-						</div>
-						<div class="ol-photo-caption"><span>Photo placeholder</span><h3>Field events</h3></div>
-					</article>
+				<h2 id="ol-moments-title" class="ol-section-title">Moments from the meet</h2>
+				<p class="ol-section-intro">The Dasa Maha Yodhayo, drawn by <?php echo esc_html( OLYMPOS_THEME_ARTIST ); ?>, beside the sports of OLYMPOS.</p>
+				<div class="ol-moment-grid">
+					<?php
+					$moments = array(
+						array( 'Track & Field', 'Speed and power finals', 'velusumana', $timetable_url ),
+						array( 'House relays', 'Team baton exchanges', 'mahasona', $results_url ),
+						array( 'Field events', 'Throws and the jump runway', 'gotaimbara', $warriors_url ),
+					);
+					foreach ( $moments as list( $title, $caption, $warrior, $url ) ) :
+						?>
+						<a class="ol-moment" href="<?php echo esc_url( $url ); ?>">
+							<?php echo olympos_theme_warrior_art( $warrior, 'card' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<span class="ol-moment-text">
+								<span><?php echo esc_html( $caption ); ?></span>
+								<strong><?php echo esc_html( $title ); ?></strong>
+							</span>
+						</a>
+					<?php endforeach; ?>
 				</div>
 			</div>
 		</section>
 	<?php endif; ?>
 
-	<section id="announcements" class="ol-section ol-section--paper" aria-label="Official announcements">
-		<div class="ol-container ol-shortcode-shell">
-			<p class="ol-section-kicker">Meet desk</p>
-			<?php
-			echo olympos_theme_render_shortcode(
-				'ssm_announcements',
-				array( 'limit' => 3 ),
-				'Official announcements will appear here once the Olympos plugin is active.'
-			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			?>
-			<a class="ol-section-link" href="<?php echo esc_url( $announcements_url ); ?>">All announcements <span aria-hidden="true">→</span></a>
-		</div>
-	</section>
-
-	<section id="standings" class="ol-section ol-section--alt" aria-label="House standings">
-		<div class="ol-container ol-shortcode-shell">
-			<p class="ol-section-kicker">The house race</p>
-			<?php
-			echo olympos_theme_render_shortcode(
-				'ssm_standings',
-				array( 'show_medals' => 1 ),
-				'House standings will appear here once the Olympos plugin is active.'
-			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			?>
-			<a class="ol-section-link" href="<?php echo esc_url( $standings_url ); ?>">Full standings <span aria-hidden="true">→</span></a>
-		</div>
-	</section>
-
-	<section id="timetable" class="ol-section" aria-label="Event timetable">
-		<div class="ol-container ol-shortcode-shell">
-			<p class="ol-section-kicker">On the schedule</p>
-			<?php
-			echo olympos_theme_render_shortcode(
-				'ssm_timetable',
-				array(),
-				'The event timetable will appear here once the Olympos plugin is active.'
-			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			?>
-			<a class="ol-section-link" href="<?php echo esc_url( $timetable_url ); ?>">Search the full timetable <span aria-hidden="true">→</span></a>
-		</div>
-	</section>
-
-	<section id="results" class="ol-section ol-section--alt" aria-label="Latest approved results">
-		<div class="ol-container ol-shortcode-shell">
-			<p class="ol-section-kicker">Official results</p>
-			<?php
-			echo olympos_theme_render_shortcode(
-				'ssm_results',
-				array( 'limit' => 3 ),
-				'Approved results will appear here once the Olympos plugin is active.'
-			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			?>
-			<a class="ol-section-link" href="<?php echo esc_url( $results_url ); ?>">All approved results <span aria-hidden="true">→</span></a>
-		</div>
-	</section>
-
-	<section class="ol-section ol-section--disciplines" aria-labelledby="ol-disciplines-title">
+	<section class="ol-section ol-disciplines" aria-labelledby="ol-disciplines-title">
 		<div class="ol-container">
-			<div class="ol-section-heading">
-				<p class="ol-section-kicker">Every event matters</p>
-				<h2 id="ol-disciplines-title" class="ol-section-title">The meet is more than a finish line.</h2>
-				<p class="ol-section-intro">Follow the published schedule and official results across the meet’s disciplines.</p>
-			</div>
-
-			<div class="ol-discipline-grid">
-				<article class="ol-discipline-card">
-					<span class="ol-discipline-number" aria-hidden="true">01</span>
-					<h3>Track</h3>
-					<p>Sprints, distance events, and track finals.</p>
-				</article>
-				<article class="ol-discipline-card">
-					<span class="ol-discipline-number" aria-hidden="true">02</span>
-					<h3>Field</h3>
-					<p>Jumps and throws, with official marks.</p>
-				</article>
-				<article class="ol-discipline-card">
-					<span class="ol-discipline-number" aria-hidden="true">03</span>
-					<h3>Relays</h3>
-					<p>House teams competing together.</p>
-				</article>
-				<article class="ol-discipline-card">
-					<span class="ol-discipline-number" aria-hidden="true">04</span>
-					<h3>Swimming</h3>
-					<p>Aquatic events and relay competitions.</p>
-				</article>
-				<article class="ol-discipline-card">
-					<span class="ol-discipline-number" aria-hidden="true">05</span>
-					<h3>Indoor &amp; Team</h3>
-					<p>Place-based contests and team games.</p>
-				</article>
-			</div>
-
+			<h2 id="ol-disciplines-title" class="ol-section-title">Five ways to score for your house</h2>
+			<p class="ol-section-intro">Follow the schedule and official results across every discipline.</p>
+			<ul class="ol-discipline-grid">
+				<?php
+				$warriors    = olympos_theme_warriors();
+				$disciplines = array(
+					array( 'Track', 'Sprints, distance events, and track finals.', 'bharana' ),
+					array( 'Field', 'Jumps and throws, with official marks.', 'phussadeva' ),
+					array( 'Relays', 'House teams competing together.', 'velusumana' ),
+					array( 'Swimming', 'Aquatic events and relay competitions.', 'suranimala' ),
+					array( 'Indoor & Team', 'Place-based contests and team games.', 'gotaimbara' ),
+				);
+				foreach ( $disciplines as list( $title, $text, $id ) ) :
+					?>
+					<li>
+						<a class="ol-discipline" href="<?php echo esc_url( $timetable_url ); ?>">
+							<?php echo olympos_theme_warrior_art( $id, 'tile' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							<strong><?php echo esc_html( $title ); ?></strong>
+							<span><?php echo esc_html( $text ); ?></span>
+							<em><?php echo esc_html( (string) $warriors[ $id ]['name'] ); ?></em>
+						</a>
+					</li>
+				<?php endforeach; ?>
+			</ul>
 			<a class="ol-btn ol-btn--dark" href="<?php echo esc_url( $timetable_url ); ?>">Explore the timetable</a>
 		</div>
 	</section>
 <?php endif; ?>
+
+<aside class="ol-history">
+	<div class="ol-container">
+		<p><strong>Historical note:</strong> the Dasa Maha Yodhayo served King Dutugemunu (reigned c. 161–137 BC), who united the country from Anuradhapura after defeating King Ellalan.</p>
+		<?php if ( ! str_contains( $warriors_url, '#' ) ) : ?>
+			<a href="<?php echo esc_url( $warriors_url ); ?>">Read about the warriors</a>
+		<?php endif; ?>
+	</div>
+</aside>
 
 <?php
 get_footer();

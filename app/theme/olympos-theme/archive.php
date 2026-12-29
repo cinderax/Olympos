@@ -9,12 +9,18 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 ?>
-<div class="ol-page-header">
-	<div class="ol-container">
-		<?php the_archive_title( '<h1 class="ol-page-title">', '</h1>' ); ?>
-		<?php the_archive_description( '<div class="ol-page-meta">', '</div>' ); ?>
-	</div>
-</div>
+<?php
+get_template_part(
+	'template-parts/page-banner',
+	null,
+	array(
+		'title'   => get_the_archive_title(),
+		'kicker'  => 'Archive',
+		'text'    => get_the_archive_description(),
+		'warrior' => 'labhiyavasabha',
+	)
+);
+?>
 
 <section class="ol-section">
 	<div class="ol-container">
