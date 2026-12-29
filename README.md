@@ -29,7 +29,7 @@ Olympos/
 | Layer             | Component                       | Responsibility                                                                                             |
 | ----------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Foundation        | WordPress 6.0+ (PHP 8.1+)       | CMS, auth, menus, media, pages                                                                             |
-| Website layer     | `app/theme/stadion/`      | Landing page, visual design, layout, navigation                                                            |
+| Website layer     | `app/theme/stadion/`            | Landing page, visual design, layout, navigation                                                            |
 | Application layer | `app/plugin/olympos/`           | Editions, houses, events, athletes, entries, scoring, results, standings, announcements, CSV import/export |
 | Local runtime     | LocalWP (`Olympos Development`) | Full local site development and testing                                                                    |
 | Version control   | GitHub                          | Source code for the custom theme, plugin, docs, and tests                                                  |

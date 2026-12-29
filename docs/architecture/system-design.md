@@ -30,4 +30,3 @@ For exact column definitions of implemented tables, see [app/plugin/olympos/docs
 4. **Theme decoupling**: `stadion` renders site layout and calls `[ssm_*]` shortcodes defensively; no SQL or business logic in the theme.
 5. **Test locally first**: Always run tests on LocalWP (and destructive integration tests on a throwaway site only). Add tests for every new feature and test full end-to-end journeys (e.g. entry → lock → draw → judge → approve → public result).
 6. **Back up before schema changes**: Add new `MigrationNNNN` classes only; never edit a released migration.
-
