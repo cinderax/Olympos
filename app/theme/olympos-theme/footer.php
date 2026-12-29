@@ -16,7 +16,9 @@ defined( 'ABSPATH' ) || exit;
 			<div>
 				<p class="ol-footer-title">OLYMPOS</p>
 				<p class="ol-footer-school">C.W.W. Kannangara Central College, Mathugama</p>
-				<p class="ol-footer-credit">Warrior artwork © <b><?php echo esc_html( OLYMPOS_THEME_ARTIST ); ?></b>. Historical basis: Mahavamsa, chapter 23.</p>
+				<p class="ol-footer-credit">Warrior artwork © <b><?php echo esc_html( OLYMPOS_THEME_ARTIST ); ?>.</b></p>
+				<p class="ol-footer-credit">Historical basis: Mahavamsa, chapter 23.</p>
+				
 			</div>
 
 			<nav aria-label="Footer navigation">
@@ -45,7 +47,7 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 
 		<p class="ol-footer-bottom">
-			&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> OLYMPOS, C.W.W. Kannangara Central College.
+			&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> OLYMPOS, C.W.W. Kannangara Central College, Mathugama. All rights reserved.
 		</p>
 	</div>
 </footer>
