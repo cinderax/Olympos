@@ -1,0 +1,134 @@
+{
+  "$schema": "https://schemas.wp.org/wp/6.5/theme.json",
+  "version": 2,
+  "settings": {
+    "appearanceTools": true,
+    "layout": {
+      "contentSize": "720px",
+      "wideSize": "1200px"
+    },
+    "color": {
+      "defaultPalette": false,
+      "palette": [
+        {
+          "slug": "forest",
+          "color": "#19f57a",
+          "name": "Shiny Green (text only)"
+        },
+        {
+          "slug": "forest-deep",
+          "color": "#0a0c0b",
+          "name": "Black"
+        },
+        {
+          "slug": "gold",
+          "color": "#f4f7f5",
+          "name": "Bone White"
+        },
+        {
+          "slug": "gold-light",
+          "color": "#d4ffe6",
+          "name": "Green Shine"
+        },
+        {
+          "slug": "cream",
+          "color": "#111412",
+          "name": "Coal"
+        },
+        {
+          "slug": "cream-alt",
+          "color": "#171b18",
+          "name": "Raised Coal"
+        },
+        {
+          "slug": "paper",
+          "color": "#f4f7f5",
+          "name": "Paper White"
+        },
+        {
+          "slug": "ink",
+          "color": "#f4f7f5",
+          "name": "White"
+        },
+        {
+          "slug": "muted",
+          "color": "#9fa8a2",
+          "name": "Stone Grey"
+        }
+      ]
+    },
+    "typography": {
+      "fluid": true,
+      "fontFamilies": [
+        {
+          "slug": "serif",
+          "name": "Display (Unbounded)",
+          "fontFamily": "Unbounded, \"Noto Sans Sinhala\", \"Noto Sans Tamil\", sans-serif"
+        },
+        {
+          "slug": "sans",
+          "name": "Body (Plus Jakarta Sans)",
+          "fontFamily": "\"Plus Jakarta Sans\", \"Noto Sans Sinhala\", \"Noto Sans Tamil\", system-ui, sans-serif"
+        }
+      ],
+      "fontSizes": [
+        {
+          "slug": "small",
+          "size": "0.9375rem",
+          "name": "Small"
+        },
+        {
+          "slug": "medium",
+          "size": "1.0625rem",
+          "name": "Medium"
+        },
+        {
+          "slug": "large",
+          "size": "1.375rem",
+          "name": "Large"
+        },
+        {
+          "slug": "x-large",
+          "size": "2rem",
+          "name": "Extra Large"
+        },
+        {
+          "slug": "xx-large",
+          "size": "clamp(2.25rem, 5vw, 3.5rem)",
+          "name": "Hero"
+        }
+      ]
+    },
+    "spacing": {
+      "units": ["px", "rem", "%"]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "var(--wp--preset--color--forest-deep)",
+      "text": "var(--wp--preset--color--ink)"
+    },
+    "typography": {
+      "fontFamily": "var(--wp--preset--font-family--sans)",
+      "fontSize": "var(--wp--preset--font-size--medium)",
+      "lineHeight": "1.6"
+    },
+    "elements": {
+      "heading": {
+        "typography": {
+          "fontFamily": "var(--wp--preset--font-family--serif)",
+          "lineHeight": "1.2",
+          "fontWeight": "700"
+        },
+        "color": {
+          "text": "var(--wp--preset--color--ink)"
+        }
+      },
+      "link": {
+        "color": {
+          "text": "var(--wp--preset--color--forest)"
+        }
+      }
+    }
+  }
+}

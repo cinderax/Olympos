@@ -1,0 +1,28 @@
+# Olympos Documentation
+
+Documentation for the Olympos sports meet website and management system.
+
+## Start here
+
+- [Meet Operations & Roles](workflows/meet-operations.md) — 10-step meet lifecycle, roles/permissions matrix, event formats, entry/result lifecycles, and safeguards.
+- [System Design (Phase 1.5)](architecture/system-design.md) — Domain records, data model status, and engineering rules for every phase.
+
+## Architecture & workflows
+
+- [Architecture Overview](architecture/overview.md) — Website layer (`stadion`) vs. application layer (`olympos` plugin).
+- [Database Overview](database/README.md) — Ownership, migration policy, and pointer to the schema reference.
+- [Development & Deployment Workflow](workflows/development-and-deployment.md) — LocalWP setup, Git workflow, and migration/deployment options.
+- [Website Design & Preview](design/README.md) — Visual direction, theme implementation, plugin/data boundaries, and LocalWP preview checklist.
+
+## Architecture Decision Records (ADRs)
+
+- [0001: Separate Custom Theme and Plugin](decisions/0001-separate-theme-and-plugin.md) — Why `stadion` (instead of Elementor) is decoupled from the plugin.
+- [0002: Two-Site Architecture](decisions/0002-two-site-architecture.md) — Keeping the plugin and student data off the main school site.
+
+## Plugin-level technical docs (authoritative)
+
+The plugin stays self-contained with its own reference documentation:
+
+- [app/plugin/olympos/docs/ARCHITECTURE.md](../app/plugin/olympos/docs/ARCHITECTURE.md)
+- [app/plugin/olympos/docs/SCHEMA.md](../app/plugin/olympos/docs/SCHEMA.md)
+- [app/plugin/olympos/docs/DEPLOYMENT.md](../app/plugin/olympos/docs/DEPLOYMENT.md)
