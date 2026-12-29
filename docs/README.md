@@ -4,7 +4,6 @@ Central source of truth for **C.W.W. Kannangara Central College · Mathugama** i
 
 ## Start here
 
-- [Roadmap & Current Progress](workflows/roadmap.md) — Master build plan reconciled against the `v1.5.0` codebase, open decisions, papers to collect, and out-of-scope list.
 - [Meet Operations & Roles](workflows/meet-operations.md) — 10-step meet lifecycle, roles/permissions matrix, event formats, entry/result lifecycles, and safeguards.
 - [System Design (Phase 1.5)](architecture/system-design.md) — Domain records, data model status, and engineering rules for every phase.
 
