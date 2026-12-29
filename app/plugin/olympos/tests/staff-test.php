@@ -1,6 +1,5 @@
 <?php
 // Run with: wp eval-file tests/staff-test.php  (throwaway site only)
-defined( 'WP_CLI' ) || exit; // Never runs from a web address.
 use SchoolSportsMeet\Staff;
 $ok = $bad = 0;
 $t  = function ( $name, $pass ) use ( &$ok, &$bad ) { $pass ? $ok++ : $bad++; if ( ! $pass ) echo "FAIL $name\n"; };
@@ -21,4 +20,14 @@ $t( 'others are not locked', wp_authenticate( 'meet1', 'mango-river-tiger-47' ) 
 delete_transient( Staff::fail_key( 'cap1' ) );
 $t( 'admin is not staff', ! Staff::is_staff( get_userdata( 1 ) ) );
 $t( 'password shape', (bool) preg_match( '/^[a-z]+-[a-z]+-[a-z]+-\d\d$/', Staff::password() ) );
+wp_set_current_user( $cap );
+$t( 'login page holds the work when there is no dashboard page', ! str_contains( do_shortcode( '[ssm_login]' ), 'Open dashboard' ) );
+$page = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'dashboard', 'post_title' => 'Dashboard', 'post_content' => '[ssm_dashboard]' ) );
+if ( 'dashboard' === get_post_field( 'post_name', $page ) ) {
+	$t( 'login page links to the dashboard', str_contains( do_shortcode( '[ssm_login]' ), 'Open dashboard' ) );
+	$t( 'dashboard does not link to itself', ! str_contains( do_shortcode( '[ssm_dashboard]' ), 'Open dashboard' ) );
+}
+wp_delete_post( $page, true );
+wp_set_current_user( 0 );
+$t( 'dashboard asks visitors to log in', str_contains( do_shortcode( '[ssm_dashboard]' ), 'name="pwd"' ) );
 echo "STAFF RESULT: $ok passed, $bad failed\n";

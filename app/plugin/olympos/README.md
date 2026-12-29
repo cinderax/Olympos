@@ -21,18 +21,33 @@ Requires WordPress 6.0+ and PHP 8.1+. Tested on WordPress with MariaDB 10.11.
 
 ## Public shortcodes
 
-Place these shortcodes in any WordPress page or Elementor Shortcode widget:
+Type a shortcode into any WordPress page (or an Elementor Shortcode widget) and publish.
 
-- `[ssm_countdown]` — Live countdown to the configured start date/time (`edition` and `title` optional).
-- `[ssm_standings]` — House points table and medal table (`show_medals="0"` to hide medals, `live="0"` to disable polling).
-- `[ssm_timetable]` — Searchable, filterable event schedule (`day="YYYY-MM-DD"`, `today="1"`, `live="0"` optional).
-- `[ssm_results]` — Approved event results directory (`limit="N"` for latest N rounds, `live="0"` optional).
-- `[ssm_announcements]` — Published, non-expired announcements (`limit="5"`, `live="0"` optional).
-- `[ssm_home]` — Combined public landing-page overview with branding, countdown, standings, timetable, recent results and announcements.
-- `[ssm_house house="Red House"]` — Public house profile with rank, points, medals and event victories.
-- `[ssm_archive]` — Public edition history, About, committee and contact information.
-- `[ssm_records]` — School records configured in Sports Meet Settings.
-- `[ssm_share url="..."]` — Social sharing links and public-page QR code.
+### Public pages
+
+| Shortcode                       | What it shows                                                               | Options                                                       |
+| ------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `[ssm_home]`                    | Overview: countdown, standings, timetable, latest results and announcements |                                                               |
+| `[ssm_countdown]`               | Countdown to the meet                                                       | `title`, `edition`                                            |
+| `[ssm_standings]`               | House points and medal table                                                | `show_medals="0"` hides medals, `live="0"` stops auto-refresh |
+| `[ssm_timetable]`               | Searchable event schedule                                                   | `today="1"`, `day="YYYY-MM-DD"`, `live="0"`                   |
+| `[ssm_results]`                 | Approved results                                                            | `limit="5"`, `live="0"`                                       |
+| `[ssm_announcements]`           | Published announcements                                                     | `limit="5"`, `live="0"`                                       |
+| `[ssm_house house="Red House"]` | One house's rank, points, medals and event wins                             | `house` = the house name                                      |
+| `[ssm_records]`                 | School records set in the plugin settings                                   |                                                               |
+| `[ssm_archive]`                 | Past meets, About, committee and contacts                                   |                                                               |
+| `[ssm_share]`                   | Social share links and a QR code                                            | `url="..."`                                                   |
+
+### Login pages
+
+| Shortcode         | Who it is for                               | Page slug           |
+| ----------------- | ------------------------------------------- | ------------------- |
+| `[ssm_login]`     | Captains, house teachers and judges sign in | `sports-meet-login` |
+| `[ssm_dashboard]` | Entries, teams, approvals and judging       | `dashboard`         |
+
+Signing in opens the `dashboard` page. Without that page, `[ssm_login]` shows everything on the login page.
+
+The Olympos theme fills an empty page with the slug `standings`, `timetable`, `results` or `announcements`, so those four need no shortcode.
 
 All shortcodes fall back cleanly when no public edition is active and refresh automatically via `admin-ajax.php` when the active edition's `DataVersion` changes. See `docs/DEPLOYMENT.md` before going live.
 

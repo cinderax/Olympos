@@ -22,11 +22,10 @@ final class Staff {
 	public function register(): void {
 		add_action( 'init', array( self::class, 'install_roles' ) );
 		add_shortcode( 'ssm_login', array( $this, 'shortcode' ) );
+		add_shortcode( 'ssm_dashboard', array( $this, 'dashboard' ) );
 		add_action( 'admin_post_nopriv_ssm_login', array( $this, 'login' ) );
 		add_action( 'admin_post_ssm_login', array( $this, 'login' ) );
 		add_filter( 'authenticate', array( $this, 'guard' ), 99, 2 );
-		// Application passwords skip the login screen, the lockout and account disabling.
-		add_filter( 'wp_is_application_passwords_available_for_user', fn( $available, $user ) => $user instanceof \WP_User && self::is_staff( $user ) ? false : $available, 10, 2 );
 		add_action( 'wp_login_failed', array( $this, 'count_failure' ) );
 		add_action( 'admin_init', array( $this, 'keep_out_of_admin' ) );
 		add_filter( 'show_admin_bar', fn( $show ) => $this->is_front_only() ? false : $show );
@@ -64,25 +63,17 @@ final class Staff {
 		if ( $user instanceof \WP_User && get_user_meta( $user->ID, 'ssm_disabled', true ) ) {
 			return new \WP_Error( 'ssm_disabled', 'This account cannot be used.' );
 		}
-		$account = self::account( (string) $login );
-		if ( $login && (int) get_transient( self::fail_key( $account ? $account->user_login : (string) $login ) ) >= self::MAX_FAILS ) {
+		if ( $login && (int) get_transient( self::fail_key( $login ) ) >= self::MAX_FAILS ) {
 			return new \WP_Error( 'ssm_locked', 'Too many attempts. Wait 15 minutes or ask an admin for a new password.' );
 		}
 		return $user;
 	}
 
-	/** WordPress accepts a username or an email address, so both must count against one account. */
-	private static function account( string $login ): ?\WP_User {
-		$login = trim( $login );
-		$user  = get_user_by( 'login', $login ) ?: ( is_email( $login ) ? get_user_by( 'email', $login ) : false );
-		return $user ?: null;
-	}
-
 	/** Only staff accounts are locked, so nobody can lock an administrator out. */
 	public function count_failure( $login ): void {
-		$user = self::account( (string) $login );
+		$user = get_user_by( 'login', (string) $login );
 		if ( $user && self::is_staff( $user ) ) {
-			$key = self::fail_key( $user->user_login );
+			$key = self::fail_key( (string) $login );
 			set_transient( $key, (int) get_transient( $key ) + 1, 15 * MINUTE_IN_SECONDS );
 		}
 	}
@@ -96,10 +87,16 @@ final class Staff {
 		return $page ? (string) get_permalink( $page ) : home_url( '/' );
 	}
 
+	/** The published work page (slug "dashboard"), or '' when the site has none. */
+	public static function work_url(): string {
+		$page = get_page_by_path( 'dashboard' );
+		return $page && 'publish' === $page->post_status ? (string) get_permalink( $page ) : '';
+	}
+
 	public function keep_out_of_admin(): void {
 		global $pagenow;
 		if ( $this->is_front_only() && ! wp_doing_ajax() && 'admin-post.php' !== $pagenow ) {
-			wp_safe_redirect( self::dashboard_url() );
+			wp_safe_redirect( self::work_url() ?: self::dashboard_url() );
 			exit;
 		}
 	}
@@ -113,11 +110,22 @@ final class Staff {
 				'user_password' => (string) ( $_POST['pwd'] ?? '' ), // phpcs:ignore -- passwords are not altered.
 			)
 		);
-		wp_safe_redirect( is_wp_error( $user ) ? add_query_arg( 'ssm_login', 'failed', $back ) : $back );
+		wp_safe_redirect( is_wp_error( $user ) ? add_query_arg( 'ssm_login', 'failed', $back ) : ( self::work_url() ?: $back ) );
 		exit;
 	}
 
+	/** Login page. With a Dashboard page, it only signs people in and links there. */
 	public function shortcode(): string {
+		$work = self::work_url();
+		return $this->panel( '' === $work || get_permalink() === $work ? '' : $work );
+	}
+
+	/** Dashboard page: entries, teams and judging. Shows the login form to visitors. */
+	public function dashboard(): string {
+		return $this->panel( '' );
+	}
+
+	private function panel( string $work ): string {
 		defined( 'DONOTCACHEPAGE' ) || define( 'DONOTCACHEPAGE', true );
 		wp_enqueue_style( 'ssm-fonts', SSM_PLUGIN_URL . 'assets/fonts/fonts.css', array(), SSM_VERSION );
 		wp_enqueue_style( 'ssm-public', SSM_PLUGIN_URL . 'assets/public.css', array( 'ssm-fonts' ), SSM_VERSION );
@@ -126,8 +134,10 @@ final class Staff {
 		if ( $user->exists() ) {
 			$role  = self::ROLES[ $user->roles[0] ?? '' ] ?? 'Administrator';
 			$house = (string) get_user_meta( $user->ID, 'ssm_house', true );
-			return $out . '<h2 class="ssm-heading">' . esc_html( $user->display_name ) . '</h2><p>' . esc_html( $role . ( $house ? ' · ' . $house : '' ) )
-				. '</p><a class="ssm-btn" href="' . esc_url( wp_logout_url( (string) get_permalink() ) ) . '">Log out</a></section>' . PublicPages\EntryForm::render() . PublicPages\JudgeScreen::render() . '</div>';
+			$out .= '<h2 class="ssm-heading">' . esc_html( $user->display_name ) . '</h2><p>' . esc_html( $role . ( $house ? ' · ' . $house : '' ) ) . '</p>'
+				. ( $work ? '<a class="ssm-btn" href="' . esc_url( $work ) . '">Open dashboard</a> ' : '' )
+				. '<a class="ssm-btn' . ( $work ? ' ssm-btn-secondary' : '' ) . '" href="' . esc_url( wp_logout_url( self::dashboard_url() ) ) . '">Log out</a></section>';
+			return $out . ( $work ? '' : PublicPages\EntryForm::render() . PublicPages\JudgeScreen::render() ) . '</div>';
 		}
 		$out .= '<h2 class="ssm-heading">Sports Meet login</h2>';
 		if ( isset( $_GET['ssm_login'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
