@@ -16,15 +16,12 @@ $warriors_url = olympos_theme_section_url( 'warriors', 'warriors' );
 ?>
 <section class="ol-hero" aria-labelledby="ol-home-title">
 	<div class="ol-hero-mist" aria-hidden="true"></div>
-	<svg class="ol-hero-stupa" aria-hidden="true" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" focusable="false">
-		<path d="M0 360 Q220 330 460 355 T920 340 L1080 340 L1080 322 Q1080 230 1170 218 L1170 198 L1182 198 L1182 162 L1190 122 L1198 162 L1198 198 L1210 198 L1210 218 Q1300 230 1300 322 L1300 340 L1440 348 L1440 420 L0 420 Z" />
-		<path d="M1126 328h128v14h-128zM1156 214h68v12h-68z" />
-	</svg>
 	<div class="ol-rain" aria-hidden="true"></div>
 	<div class="ol-hero-flank ol-hero-flank--left"><?php echo olympos_theme_warrior_art( 'nandimitra', 'side-left', 1.58 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by helper. ?></div>
 	<div class="ol-hero-flank ol-hero-flank--right"><?php echo olympos_theme_warrior_art( 'suranimala', 'side-right', 1.52 ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 
 	<h1 id="ol-home-title" class="ol-hero-title">OLYMPOS</h1>
+	<!-- can we make name displaying hear being equal to sport meet name in the admin panel? -->
 
 	<div class="ol-hero-figure">
 		<?php if ( $figure_id ) : ?>
@@ -37,6 +34,7 @@ $warriors_url = olympos_theme_section_url( 'warriors', 'warriors' );
 						<linearGradient id="ol-fade" x1="0" y1="0" x2="0" y2="1">
 							<stop offset="0" stop-color="#fff" /><stop offset="0.76" stop-color="#fff" /><stop offset="0.96" stop-color="#000" />
 						</linearGradient>
+						<!-- Mask to cut out the figure from the image -->
 						<mask id="ol-cut">
 							<rect width="1920" height="1920" fill="#000" />
 							<g filter="url(#ol-feather)">

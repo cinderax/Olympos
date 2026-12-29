@@ -314,29 +314,36 @@ a:hover {
     transparent 75%
   );
 }
-.ol-hero-stupa {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  width: 100%;
-  height: 68%;
-  fill: var(--ol-white);
-  opacity: 0.11;
-}
 .ol-rain {
   position: absolute;
-  inset: -6rem;
-  background-image: repeating-linear-gradient(
-    -12deg,
-    transparent,
-    transparent 38px,
-    rgb(244 247 245 / 0.08) 38px,
-    rgb(244 247 245 / 0.08) 39px
-  );
-  background-size: 260px 260px;
+  inset: -4rem;
+  pointer-events: none;
+  overflow: hidden;
   opacity: 0.45;
-  animation: ol-rain 3.6s linear infinite;
 }
+
+.ol-rain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background-image: repeating-linear-gradient(
+    100deg,
+    transparent 0,
+    transparent 17px,
+    rgb(244 247 245 / 0.1) 17px,
+    rgb(244 247 245 / 0.1) 18px,
+    transparent 18px,
+    transparent 22px
+  );
+
+  background-size: 180px 40px;
+  background-repeat: repeat;
+
+  animation: ol-rain 1.4s linear infinite;
+  will-change: background-position;
+}
+
 .ol-hero-flank {
   position: absolute;
   bottom: -2%;
@@ -1842,10 +1849,11 @@ body
 /* 11. Motion and print */
 @keyframes ol-rain {
   from {
-    transform: translate(20px, -100px);
+    background-position: 0 0;
   }
+
   to {
-    transform: translate(-20px, 100px);
+    background-position: -100px 100px;
   }
 }
 
@@ -1858,6 +1866,9 @@ body
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  .ol-rain::before {
+    animation: none;
   }
 }
 
