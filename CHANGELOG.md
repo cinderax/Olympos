@@ -6,15 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-### Security
+### Changed
 
-- The staff login lockout now also applies when signing in with an email address.
-- Staff accounts can no longer use application passwords.
-- "Delete all data on uninstall" now removes meet settings and staff account details too.
-- Requires WordPress 6.2 (already needed by the database queries). Plugin 1.6.0, theme 0.3.1.
+- Signing in now opens a separate Dashboard page (slug `dashboard`, shortcode `[ssm_dashboard]`) for entries, teams and judging. Without that page, the login page works as before.
 
 ### Fixed
 
+- Theme `0.7.1`: empty Standings, Timetable, Results and Announcements pages now show their plugin widget instead of a blank box.
 - Page titles were invisible on the dark theme.
 
 ### Added
@@ -31,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Redesigned `olympos-theme` around the Ten Giant Warriors, following the owner's AI Studio design: black and white with shiny green text, Unbounded and Plus Jakarta Sans fonts, artwork by Ishan Vidyarathna throughout, warrior profile pop-ups, a warriors page template, page banners, and live meet information from the plugin shortcodes. Theme version `0.7.0`.
 - Reorganized repository to industry-standard layout: moved `plugin/olympos/` to `app/plugin/olympos/` (preserving Git history) and repointed LocalWP symlinks.
 - Updated `Author` header in `app/plugin/olympos/olympos.php` to `Cinderax`.
 - Reworked `olympos-theme` to follow the user's dark, photo-led screenshots with lime accents instead of the AI Studio HTML prototype; added a featured-image hero, labeled temporary photo artwork, and native Gallery block support. Meet data continues to come from guarded plugin shortcodes; bumped theme asset version to `0.3.0`.
