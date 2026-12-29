@@ -24,7 +24,7 @@ One row per annual Sports Meet.
 | slug                                            | varchar(190) **UNIQUE**  | stable, generated once                                                                                                  |
 | edition_year                                    | smallint unsigned        |                                                                                                                         |
 | status                                          | varchar(20)              | `setup` → `active` → `completed` → `archived` (see transitions in `EditionService`)                                     |
-| timezone                                        | varchar(64)              | default `UTC`                                                                                                  |
+| timezone                                        | varchar(64)              | default `UTC`                                                                                                           |
 | starts_at, ends_at, countdown_at                | datetime NULL            | UTC. Countdown falls back to `starts_at`                                                                                |
 | is_current                                      | tinyint NULL, **UNIQUE** | `1` for the one current edition, `NULL` otherwise. The unique key makes "only one current edition" a database guarantee |
 | public_visible                                  | tinyint                  | public pages show this edition only when 1                                                                              |
