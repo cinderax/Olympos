@@ -41,11 +41,11 @@ The theme never queries custom tables or runs business rules, and guards every `
 1. Point LocalWP's plugin and theme folders at this repository with symlinks:
 
    ```bash
-   ln -sfn "/Volumes/Samsung T7/Computer Science/Projects/Olympos/app/plugin/olympos" \
-     "/Volumes/Samsung T7/Computer Science/Projects/Olympos Development/app/public/wp-content/plugins/olympos"
+   ln -sfn "[projects folder]/Olympos/app/plugin/olympos" \
+     "[Local sites folder]/Olympos Development/app/public/wp-content/plugins/olympos"
 
-   ln -sfn "/Volumes/Samsung T7/Computer Science/Projects/Olympos/app/theme/olympos-theme" \
-     "/Volumes/Samsung T7/Computer Science/Projects/Olympos Development/app/public/wp-content/themes/olympos-theme"
+   ln -sfn "[projects folder]/Olympos/app/theme/olympos-theme" \
+     "[Local sites folder]/Olympos Development/app/public/wp-content/themes/olympos-theme"
    ```
 
 2. Activate **Olympos** plugin in **WP Admin > Plugins**.
