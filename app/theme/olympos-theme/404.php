@@ -16,7 +16,7 @@ get_template_part(
 	array(
 		'title'   => 'Page not found',
 		'kicker'  => 'Error 404',
-		'warrior' => 'gotaimbara',
+		'warrior' => 'nandimitra',
 	)
 );
 ?>
