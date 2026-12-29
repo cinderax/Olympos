@@ -1,12 +1,12 @@
 # System Design (Phase 1.5)
 
-This document consolidates the target data model and engineering rules, reconciled against `app/plugin/olympos/` (`v1.5.0`).
+This document consolidates the target data model and engineering rules, reconciled against `app/plugin/olympos/`.
 
 For exact column definitions of implemented tables, see [app/plugin/olympos/docs/SCHEMA.md](../../app/plugin/olympos/docs/SCHEMA.md).
 
 ## Records & connections
 
-| Record                                                 | Connects to                                     | State in codebase (`v1.5.0`)                                                                                    |
+| Record                                                 | Connects to                                     | State in codebase                                                                                               |
 | ------------------------------------------------------ | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Meet edition (`ssm_editions`)                          | Holds everything below                          | Exists                                                                                                          |
 | House, age group, division (`ssm_houses`, lookups)     | One edition                                     | Exists                                                                                                          |
@@ -30,3 +30,4 @@ For exact column definitions of implemented tables, see [app/plugin/olympos/docs
 4. **Theme decoupling**: `olympos-theme` renders site layout and calls `[ssm_*]` shortcodes defensively; no SQL or business logic in the theme.
 5. **Test locally first**: Always run tests on LocalWP (and destructive integration tests on a throwaway site only). Add tests for every new feature and test full end-to-end journeys (e.g. entry → lock → draw → judge → approve → public result).
 6. **Back up before schema changes**: Add new `MigrationNNNN` classes only; never edit a released migration.
+
