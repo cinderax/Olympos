@@ -1,6 +1,6 @@
 # Olympos Documentation
 
-Central source of truth for **C.W.W. Kannangara Central College · Mathugama** inter-house Sports Meet website and management system.
+Documentation for the Olympos sports meet website and management system.
 
 ## Start here
 
@@ -9,15 +9,15 @@ Central source of truth for **C.W.W. Kannangara Central College · Mathugama** i
 
 ## Architecture & workflows
 
-- [Architecture Overview](architecture/overview.md) — Website layer (`olympos-theme`) vs. application layer (`olympos` plugin).
+- [Architecture Overview](architecture/overview.md) — Website layer (`stadion`) vs. application layer (`olympos` plugin).
 - [Database Overview](database/README.md) — Ownership, migration policy, and pointer to the schema reference.
 - [Development & Deployment Workflow](workflows/development-and-deployment.md) — LocalWP setup, Git workflow, and migration/deployment options.
 - [Website Design & Preview](design/README.md) — Visual direction, theme implementation, plugin/data boundaries, and LocalWP preview checklist.
 
 ## Architecture Decision Records (ADRs)
 
-- [0001: Separate Custom Theme and Plugin](decisions/0001-separate-theme-and-plugin.md) — Why `olympos-theme` (instead of Elementor) is decoupled from the plugin.
-- [0002: Two-Site Architecture](decisions/0002-two-site-architecture.md) — Keeping the plugin and student data off the main school site (`cwwkcc.lk`).
+- [0001: Separate Custom Theme and Plugin](decisions/0001-separate-theme-and-plugin.md) — Why `stadion` (instead of Elementor) is decoupled from the plugin.
+- [0002: Two-Site Architecture](decisions/0002-two-site-architecture.md) — Keeping the plugin and student data off the main school site.
 
 ## Plugin-level technical docs (authoritative)
 

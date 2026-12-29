@@ -33,6 +33,14 @@ final class Plugin {
 		}
 		self::$booted = true;
 
+		add_filter(
+			'olympos_meet_title',
+			static function ( $fallback ) {
+				$edition = ( new Repository\EditionRepository() )->current();
+				return ! empty( $edition['title'] ) ? (string) $edition['title'] : $fallback;
+			}
+		);
+
 		( new Migrator() )->maybe_upgrade();
 		Capabilities::maybe_sync();
 		( new LoginRedirect() )->register();

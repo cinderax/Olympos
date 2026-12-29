@@ -4,7 +4,7 @@ All tables use the WordPress table prefix plus `ssm_` (for example `wp_ssm_editi
 
 Conventions:
 
-- **Times are stored in UTC** (`datetime`, `Y-m-d H:i:s`) and shown in the edition's timezone (default `Asia/Colombo`).
+- **Times are stored in UTC** (`datetime`, `Y-m-d H:i:s`) and shown in the edition's timezone (default `UTC`).
 - **No foreign-key constraints** (WordPress' `dbDelta` does not manage them reliably); integrity is enforced by services and by unique keys.
 - **`row_version`** on every editable table: updates use `WHERE id = ? AND row_version = ?` so two people cannot silently overwrite each other (important on event day).
 - **Measurements are integers**: times in milliseconds, distances and heights in millimetres. Never floats.
@@ -24,7 +24,7 @@ One row per annual Sports Meet.
 | slug                                            | varchar(190) **UNIQUE**  | stable, generated once                                                                                                  |
 | edition_year                                    | smallint unsigned        |                                                                                                                         |
 | status                                          | varchar(20)              | `setup` → `active` → `completed` → `archived` (see transitions in `EditionService`)                                     |
-| timezone                                        | varchar(64)              | default `Asia/Colombo`                                                                                                  |
+| timezone                                        | varchar(64)              | default `UTC`                                                                                                  |
 | starts_at, ends_at, countdown_at                | datetime NULL            | UTC. Countdown falls back to `starts_at`                                                                                |
 | is_current                                      | tinyint NULL, **UNIQUE** | `1` for the one current edition, `NULL` otherwise. The unique key makes "only one current edition" a database guarantee |
 | public_visible                                  | tinyint                  | public pages show this edition only when 1                                                                              |

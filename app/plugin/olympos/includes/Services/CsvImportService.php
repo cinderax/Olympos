@@ -382,7 +382,7 @@ final class CsvImportService {
 	 */
 	private function check_timetable( int $edition_id, array $parsed ): array {
 		$edition = $this->editions->find( $edition_id );
-		$tz      = (string) ( $edition['timezone'] ?? 'Asia/Colombo' );
+		$tz      = (string) ( $edition['timezone'] ?? 'UTC' );
 		$venues  = $this->lookups['venues']->by_name( $edition_id );
 		$codes   = $this->events->codes_for_edition( $edition_id );
 		$rounds  = array();

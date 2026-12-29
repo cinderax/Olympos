@@ -155,7 +155,7 @@ final class EditionsPage extends AbstractPage {
 			return array(
 				'title'          => '',
 				'edition_year'   => (int) gmdate( 'Y' ),
-				'timezone'       => Time::is_valid_timezone( wp_timezone_string() ) ? wp_timezone_string() : 'Asia/Colombo',
+				'timezone'       => Time::is_valid_timezone( wp_timezone_string() ) ? wp_timezone_string() : 'UTC',
 				'starts_at'      => '',
 				'ends_at'        => '',
 				'countdown_at'   => '',

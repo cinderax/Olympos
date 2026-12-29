@@ -27,7 +27,7 @@ final class Migration0001 implements Migration {
   slug varchar(190) NOT NULL,
   edition_year smallint(5) unsigned NOT NULL,
   status varchar(20) NOT NULL DEFAULT 'setup',
-  timezone varchar(64) NOT NULL DEFAULT 'Asia/Colombo',
+  timezone varchar(64) NOT NULL DEFAULT 'UTC',
   starts_at datetime NULL DEFAULT NULL,
   ends_at datetime NULL DEFAULT NULL,
   countdown_at datetime NULL DEFAULT NULL,

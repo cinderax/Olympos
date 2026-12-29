@@ -24,10 +24,10 @@ For exact column definitions of implemented tables, see [app/plugin/olympos/docs
 
 ## Architectural rules for every phase
 
-1. **Two-site separation**: Keep the plugin, accounts, and student data strictly on `olympos.cwwkcc.lk` — never on `cwwkcc.lk` (see [ADR 0002](../decisions/0002-two-site-architecture.md)).
+1. **Two-site separation**: Keep the plugin, accounts, and student data on the meet site, not the main school site (see [ADR 0002](../decisions/0002-two-site-architecture.md)).
 2. **WordPress auth, no REST dependency**: Use standard WordPress users/roles/capabilities. Do **not** depend on the REST API for public pages (restricted on school hosting); use server-rendered shortcodes and `admin-ajax.php`.
 3. **Layering**: Screens → `Services\*` (permissions + business rules + audit) → `Repository\*` (SQL only via `$wpdb->prepare`) → `Database\*`.
-4. **Theme decoupling**: `olympos-theme` renders site layout and calls `[ssm_*]` shortcodes defensively; no SQL or business logic in the theme.
+4. **Theme decoupling**: `stadion` renders site layout and calls `[ssm_*]` shortcodes defensively; no SQL or business logic in the theme.
 5. **Test locally first**: Always run tests on LocalWP (and destructive integration tests on a throwaway site only). Add tests for every new feature and test full end-to-end journeys (e.g. entry → lock → draw → judge → approve → public result).
 6. **Back up before schema changes**: Add new `MigrationNNNN` classes only; never edit a released migration.
 

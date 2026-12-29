@@ -22,7 +22,7 @@ Use this checklist before deploying **Olympos** to the school's live WordPress s
 
 ## 4. First Edition Configuration (With School Sign-Off)
 
-1. **Edition**: Create the edition, set the school's confirmed opening date/time (`starts_at` / `countdown_at`), timezone (`Asia/Colombo`), and student privacy display mode (`full`, `initials`, or `hidden`). Mark it **Current** and enable **Public pages visible** only when ready.
+1. **Edition**: Create the edition, set the school's confirmed opening date/time (`starts_at` / `countdown_at`), timezone (your local zone), and student privacy display mode (`full`, `initials`, or `hidden`). Mark it **Current** and enable **Public pages visible** only when ready.
 2. **Houses**: Add all participating houses with official names, short codes, colours, and emblems.
 3. **Event Setup & Events**: Add confirmed event types, age groups, divisions, venues, events, rounds (heats/finals), and timetable entries.
 4. **Scoring Rules**: Create the standard ruleset (`5-3-2-1`), then edit/confirm points, relay points, tie policy, per-house entrant cap, and championship basis with the Sports Meet committee.
