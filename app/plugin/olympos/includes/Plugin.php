@@ -61,6 +61,7 @@ final class Plugin {
 			( new \SchoolSportsMeet\Admin\ChampionsScreen() )->register();
 			( new \SchoolSportsMeet\Admin\AwardsScreen() )->register();
 			( new \SchoolSportsMeet\Admin\MeetDeskScreen() )->register();
+			( new \SchoolSportsMeet\Admin\QuickStartScreen() )->register();
 		}
 	}
 
